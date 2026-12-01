@@ -160,6 +160,7 @@
         border-radius: 14px;
         box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
         overflow: hidden;
+        min-width: 0;
     }
 
     .banner-data-table {
@@ -213,6 +214,15 @@
         object-fit: cover;
         object-position: center;
         display: block;
+    }
+
+    .banner-thumb-fallback {
+        display: grid;
+        width: 100%;
+        height: 100%;
+        place-items: center;
+        color: #98a2b3;
+        background: #f2f4f7;
     }
 
     .banner-meta-cell {
@@ -374,19 +384,171 @@
         line-height: 1.5;
     }
 
+    @media (max-width: 960px) {
+        .banner-table-card {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .banner-data-table {
+            min-width: 760px;
+        }
+    }
+
     @media (max-width: 768px) {
+        .banner-list-container {
+            min-width: 0;
+        }
+
         .banner-metrics-grid {
             grid-template-columns: 1fr;
         }
 
-        .banner-thumb-box {
-            width: 100px;
-            height: 50px;
+        .banner-top-toolbar {
+            align-items: stretch;
+            flex-direction: column;
+            gap: 14px;
         }
 
-        .banner-data-table th:nth-child(3),
-        .banner-data-table td:nth-child(3) {
-            display: none;
+        .banner-toolbar-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .banner-toolbar-actions a {
+            justify-content: center;
+            min-width: 0;
+            padding-right: 10px;
+            padding-left: 10px;
+            text-align: center;
+        }
+
+        .banner-table-card {
+            overflow: visible;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+        }
+
+        .banner-data-table {
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            table-layout: auto !important;
+        }
+
+        .banner-data-table thead {
+            display: none !important;
+        }
+
+        .banner-data-table tbody {
+            display: grid !important;
+            width: 100% !important;
+            gap: 12px !important;
+        }
+
+        .banner-data-table tbody tr {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+            width: 100% !important;
+            gap: 10px !important;
+            padding: 14px !important;
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+        }
+
+        .banner-data-table tbody td {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+        }
+
+        .banner-data-table tbody td:first-child {
+            justify-content: flex-start !important;
+            padding-bottom: 10px !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+        }
+
+        .banner-data-table tbody td:first-child::before {
+            display: none !important;
+        }
+
+        .banner-data-table tbody td:not(:first-child)::before {
+            display: block !important;
+            flex: 0 0 92px;
+            content: attr(data-label);
+            color: #667085;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .banner-thumb-box {
+            width: 96px;
+            height: 56px;
+            flex: 0 0 96px;
+        }
+
+        .banner-meta-cell {
+            width: 100%;
+            min-width: 0;
+            gap: 12px;
+        }
+
+        .banner-info-copy {
+            min-width: 0;
+        }
+
+        .banner-info-copy strong,
+        .banner-info-copy a {
+            overflow-wrap: anywhere;
+        }
+
+        .banner-info-copy small {
+            flex-wrap: wrap;
+        }
+
+        .table-actions-group {
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .table-actions-group form {
+            margin: 0;
+        }
+
+        .btn-table-edit,
+        .btn-table-delete {
+            min-height: 36px;
+            justify-content: center;
+        }
+
+        .banner-empty-state {
+            padding: 40px 18px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .banner-toolbar-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .banner-metric-card {
+            padding: 14px;
+        }
+
+        .table-actions-group {
+            gap: 8px;
+        }
+
+        .table-actions-group > * {
+            flex: 1 1 0;
         }
     }
 </style>
@@ -485,17 +647,15 @@
                         <div class="banner-meta-cell">
                             <div class="banner-thumb-box">
                                 {% if object.gambar %}
-                                <img src="{{ object.gambar.url }}" alt="{{ object.judul }}" loading="lazy">
-                                {% else %}
-                                <div style="display:grid;place-items:center;height:100%;color:#94a3b8;">
-                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                                        stroke-width="1.8">
+                                <img src="{{ object.gambar.url }}" alt="{{ object.judul }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">
+                                {% endif %}
+                                <div class="banner-thumb-fallback" {% if object.gambar %}style="display:none;"{% endif %}>
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                         <rect x="3" y="3" width="18" height="18" rx="2"></rect>
                                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                                         <path d="M21 15l-5-5L5 21"></path>
                                     </svg>
                                 </div>
-                                {% endif %}
                             </div>
                             <div class="banner-info-copy">
                                 <strong>{{ object.judul }}</strong>
@@ -517,7 +677,7 @@
                     </td>
 
                     <!-- Status -->
-                    <td>
+                    <td data-label="Status">
                         {% if object.aktif %}
                         <span class="badge-status is-active">
                             <span class="status-indicator-dot"></span>
@@ -532,12 +692,12 @@
                     </td>
 
                     <!-- Urutan -->
-                    <td>
+                    <td data-label="Urutan">
                         <span class="order-pill">Urutan #{{ object.urutan }}</span>
                     </td>
 
                     <!-- Aksi -->
-                    <td>
+                    <td data-label="Aksi">
                         <div class="table-actions-group">
                             <a class="btn-table-edit" href="{% url 'app:banner_manager_edit' object.pk %}">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"

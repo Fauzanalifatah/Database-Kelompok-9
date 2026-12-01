@@ -156,6 +156,12 @@
     font-size: 12px;
     color: #64748b;
 }
+.upload-load-error {
+    display: none;
+    margin: 10px 0 0;
+    color: #b42318;
+    font-size: 12px;
+}
 
 /* ─── Toggle Switch Field ─── */
 .switch-control-card {
@@ -319,32 +325,46 @@
 }
 .order-preset-card {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
-    padding: 14px 16px;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 12px;
+    min-height: 88px;
+    padding: 14px 78px 14px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
     background: #ffffff;
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: border-color 0.18s ease, background 0.18s ease;
     position: relative;
     user-select: none;
 }
 .order-preset-card:hover {
-    border-color: #cbd5e1;
-    background: #f8fafc;
-    transform: translateY(-1px);
+    border-color: #98a2b3;
+    background: #fcfcfd;
 }
 .order-preset-card.is-selected {
     border-color: #dc2626;
-    background: #fef2f2;
-    box-shadow: 0 0 0 1px #dc2626;
+    background: #fff7f7;
 }
-.order-preset-card .preset-icon {
-    font-size: 20px;
-    line-height: 1;
-    flex-shrink: 0;
-    padding-top: 2px;
+.order-preset-card .preset-index {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    color: #475467;
+    background: #f2f4f7;
+    border: 1px solid #e4e7ec;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+}
+.order-preset-card.is-selected .preset-index {
+    color: #b42318;
+    background: #ffffff;
+    border-color: #fecdca;
+}
+.order-preset-card .preset-info {
+    min-width: 0;
 }
 .order-preset-card .preset-info strong {
     display: block;
@@ -362,23 +382,22 @@
     color: #64748b;
     line-height: 1.4;
 }
-.order-preset-card .preset-check {
+.order-preset-card .preset-state {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #dc2626;
-    color: #ffffff;
-    font-size: 11px;
+    top: 12px;
+    right: 12px;
+    padding: 3px 7px;
+    border: 1px solid #fecdca;
+    border-radius: 999px;
+    color: #b42318;
+    background: #fff1f0;
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 700;
     display: none;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
 }
-.order-preset-card.is-selected .preset-check {
-    display: flex;
+.order-preset-card.is-selected .preset-state {
+    display: block;
 }
 .order-dropdown-panel {
     background: #f8fafc;
@@ -393,6 +412,92 @@
     font-size: 12.5px;
     font-weight: 700;
     color: #334155;
+}
+.order-position-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 12px;
+}
+
+@media (max-width: 768px) {
+    .banner-form-card {
+        padding: 22px;
+    }
+
+    .banner-command-bar > div:last-child,
+    .banner-command-bar .btn-cancel-return {
+        width: 100%;
+    }
+
+    .banner-command-bar .btn-cancel-return {
+        justify-content: center;
+    }
+
+    .upload-dropzone {
+        padding: 18px;
+    }
+
+    .upload-preview-wrap {
+        max-height: 220px;
+    }
+
+    .upload-preview-wrap img {
+        width: 100%;
+        height: auto;
+        max-height: 220px;
+        object-fit: contain;
+    }
+
+    .order-position-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .form-footer-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .form-footer-actions > * {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .switch-control-card {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .banner-form-card {
+        padding: 14px;
+    }
+
+    .banner-page-title {
+        font-size: 20px;
+    }
+
+    .banner-command-bar {
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .upload-dropzone {
+        padding: 16px 12px;
+    }
+
+    .upload-instructions span {
+        max-width: 30ch;
+        line-height: 1.4;
+    }
+
+    .order-preset-card {
+        padding-right: 72px;
+    }
+
+    .order-dropdown-panel {
+        padding: 10px;
+    }
 }
 </style>
 
@@ -444,13 +549,14 @@
                     <label>Gambar Banner <span style="color:#dc2626;">*</span></label>
                     <div class="upload-dropzone" onclick="document.getElementById('{{ form.gambar.id_for_label }}').click();">
                         <div class="upload-preview-wrap" id="previewContainer" {% if not instance or not instance.gambar %}style="display:none;"{% endif %}>
-                            <img id="imagePreview" src="{% if instance and instance.gambar %}{{ instance.gambar.url }}{% endif %}" alt="Pratinjau Banner">
+                            <img id="imagePreview" {% if instance and instance.gambar %}src="{{ instance.gambar.url }}"{% endif %} alt="Pratinjau Banner">
                         </div>
                         <div class="upload-instructions" id="uploadPlaceholder" {% if instance and instance.gambar %}style="display:none;"{% endif %}>
                             <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
                             <strong>Klik atau seret file gambar banner ke sini</strong>
                             <span>Disarankan gambar rasio lebar / landscape (JPG, PNG, atau WEBP)</span>
                         </div>
+                        <p class="upload-load-error" id="previewLoadError">Gambar tersimpan tidak dapat dimuat. Pilih ulang file banner untuk menggantinya.</p>
                         <div style="display:none;">
                             {{ form.gambar }}
                         </div>
@@ -477,38 +583,38 @@
                     <div class="order-preset-cards">
                         <!-- Paling Awal -->
                         <div class="order-preset-card" id="presetFirst" onclick="selectOrderPreset('first');">
-                            <div class="preset-icon">🌟</div>
+                            <span class="preset-index" aria-hidden="true">01</span>
                             <div class="preset-info">
                                 <strong>Paling Awal (Slide #1)</strong>
                                 <small>Tampil pertama kali saat pengunjung membuka website.</small>
                             </div>
-                            <div class="preset-check">✓</div>
+                            <span class="preset-state">Dipilih</span>
                         </div>
 
                         <!-- Paling Akhir -->
                         <div class="order-preset-card" id="presetLast" onclick="selectOrderPreset('last');">
-                            <div class="preset-icon">📌</div>
+                            <span class="preset-index" aria-hidden="true">{{ last_position_num|stringformat:"02d" }}</span>
                             <div class="preset-info">
                                 <strong>Paling Akhir (Slide #{{ last_position_num }})</strong>
                                 <small>Tampil di urutan terakhir setelah slide banner lainnya.</small>
                             </div>
-                            <div class="preset-check">✓</div>
+                            <span class="preset-state">Dipilih</span>
                         </div>
 
                         <!-- Pilih Posisi Spesifik -->
                         <div class="order-preset-card" id="presetCustom" onclick="selectOrderPreset('custom');">
-                            <div class="preset-icon">🔢</div>
+                            <span class="preset-index" aria-hidden="true">#</span>
                             <div class="preset-info">
                                 <strong>Pilih Nomor Slide Tertentu</strong>
                                 <small>Pilih nomor urutan posisi spesifik dari daftar.</small>
                             </div>
-                            <div class="preset-check">✓</div>
+                            <span class="preset-state">Dipilih</span>
                         </div>
                     </div>
 
                     <!-- Panel Pilihan Nomor Slide & Input Angka -->
                     <div class="order-dropdown-panel" id="customOrderWrap" style="display:none;">
-                        <div style="display:grid;grid-template-columns: 2fr 1fr;gap:12px;align-items:end;">
+                        <div class="order-position-grid">
                             <div>
                                 <label for="slidePositionSelect" style="font-size:12.5px;font-weight:700;color:#334155;margin-bottom:5px;display:block;">Pilih Posisi Slide:</label>
                                 <select id="slidePositionSelect" class="form-control-modern" onchange="onSelectSlidePosition(this.value);">
@@ -527,7 +633,7 @@
                     </div>
 
                     <p class="help-text">
-                        💡 <strong>Sistem Otomatis:</strong> Anda tidak perlu menghitung angka manual. Posisi banner lain akan otomatis bergeser secara rapi tanpa tertimpa. Urutan banner juga bisa dinaikkan atau diturunkan kapan saja di halaman daftar banner.
+                        <strong>Sistem Otomatis:</strong> Posisi banner lain akan bergeser otomatis untuk menjaga urutan tetap rapi. Urutan juga bisa diubah dari halaman daftar banner.
                     </p>
                     {% if form.urutan.errors %}<div style="color:#dc2626;font-size:12px;">{{ form.urutan.errors }}</div>{% endif %}
                 </div>
@@ -563,13 +669,28 @@ document.addEventListener("DOMContentLoaded", function() {
     const previewContainer = document.getElementById("previewContainer");
     const imagePreview = document.getElementById("imagePreview");
     const placeholder = document.getElementById("uploadPlaceholder");
+    const previewLoadError = document.getElementById("previewLoadError");
     const bannerForm = document.getElementById("bannerForm");
     const submitBtn = document.getElementById("btnSubmitBanner");
+
+    const showPreviewError = function() {
+        if (previewContainer) previewContainer.style.display = "none";
+        if (placeholder) placeholder.style.display = "flex";
+        if (previewLoadError) previewLoadError.style.display = "block";
+    };
+
+    if (imagePreview) {
+        imagePreview.addEventListener("error", showPreviewError);
+        if (imagePreview.getAttribute("src") && imagePreview.complete && !imagePreview.naturalWidth) {
+            showPreviewError();
+        }
+    }
 
     if (fileInput) {
         fileInput.addEventListener("change", function(e) {
             const file = e.target.files && e.target.files[0];
             if (file) {
+                if (previewLoadError) previewLoadError.style.display = "none";
                 const reader = new FileReader();
                 reader.onload = function(evt) {
                     imagePreview.src = evt.target.result;
