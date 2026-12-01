@@ -23,10 +23,16 @@
     <link rel="modulepreload" href="https://lumorig.com/player.js" crossorigin>
     {% endif %}
     {% if request.GET.welcome == "1" %}
-    <link rel="preload" href="https://lumorig.com/api/v1/mascots/msc_1m8rqrpxy8trnnqy0nq/bundle?token=bXNjXzFtOHJxcnB4eTh0cm5ucXkwbnEuMTc5ODcxOTA5NQ.dbd412f440f6f111c98f8f3560b79c4f" as="fetch" crossorigin>
+    <link rel="preload" href="https://lumorig.com/api/v1/mascots/msc_1m8rqrpxy8trnnqy0nq/bundle?token=bXNjXzFtOHJxcnB4eTh0cm5ucXkwbnEuMTc5ODcyNDY0OA.b2c122c0fecfac622a5409a93b7e8da5" as="fetch" crossorigin fetchpriority="high">
     {% endif %}
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css">
     <link rel="stylesheet" href="{% static 'css/base.css' %}?v=21">
     <style>
+        .gsap-word {
+            display: inline-block;
+        }
         .nav-cart-btn {
             position: relative;
             display: inline-flex;
@@ -93,8 +99,8 @@
             <span class="login-welcome-spark login-welcome-spark-two"></span>
             <span class="login-welcome-spark login-welcome-spark-three"></span>
             <script type="module" src="https://lumorig.com/player.js"></script>
-            <lumorig-player src="https://lumorig.com/api/v1/mascots/msc_1m8rqrpxy8trnnqy0nq/bundle?token=bXNjXzFtOHJxcnB4eTh0cm5ucXkwbnEuMTc5ODcxOTA5NQ.dbd412f440f6f111c98f8f3560b79c4f"
-                animation="wave" trigger="auto" follow-cursor></lumorig-player>
+            <lumorig-player src="https://lumorig.com/api/v1/mascots/msc_1m8rqrpxy8trnnqy0nq/bundle?token=bXNjXzFtOHJxcnB4eTh0cm5ucXkwbnEuMTc5ODcyNDY0OA.b2c122c0fecfac622a5409a93b7e8da5"
+                animation="search" trigger="auto" follow-cursor></lumorig-player>
         </div>
         <p class="login-welcome-brand">LOSARI COMPUTER <span>•</span> SELAMAT DATANG</p>
         <h1>Halo, <span>{% if user.is_authenticated %}{{ user.first_name|default:user.username }}{% else %}Pengunjung{% endif %}</span></h1>
@@ -114,7 +120,7 @@
         color: #ffffff;
         background-color: #7f1d1d;
         background-image: repeating-linear-gradient(45deg, transparent 0 42px, #ffffff08 43px 44px), linear-gradient(135deg, #7f1d1d 0%, #c8102e 58%, #991b1b 100%);
-        animation: login-welcome-in .6s cubic-bezier(.2,.8,.2,1) both;
+        animation: login-welcome-in .2s cubic-bezier(.2,.8,.2,1) both;
     }
     .login-welcome-screen.is-leaving {
         animation: login-welcome-out .45s ease forwards;
@@ -164,7 +170,7 @@
         font-size: 11px;
         font-weight: 800;
         letter-spacing: .16em;
-        animation: login-welcome-rise .55s ease .4s both;
+        animation: login-welcome-rise .35s ease .1s both;
     }
     .login-welcome-brand span { padding: 0 4px; color: #ffffff; }
     .login-welcome-content h1 {
@@ -173,7 +179,7 @@
         font-size: 44px;
         font-weight: 800;
         line-height: 1.12;
-        animation: login-welcome-rise .6s ease .55s both;
+        animation: login-welcome-rise .35s ease .15s both;
     }
     .login-welcome-content h1 span {
         color: #ffe4e6;
@@ -184,7 +190,7 @@
         color: #ffe4e6;
         font-size: 15px;
         line-height: 1.5;
-        animation: login-welcome-rise .6s ease .7s both;
+        animation: login-welcome-rise .35s ease .2s both;
     }
     .login-welcome-rule {
         display: block;
@@ -409,6 +415,8 @@
             </div>
         </div>
     </footer>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script>
         const userMenu = document.querySelector(".user-menu");
         const userToggle = userMenu?.querySelector(".user-toggle");
@@ -424,6 +432,8 @@
             const isOpen = nav.classList.toggle("is-menu-open");
             document.body.classList.toggle("menu-open", isOpen);
             menuToggle.setAttribute("aria-expanded", String(isOpen));
+            if (isOpen) window.lenis?.stop();
+            else window.lenis?.start();
         });
 
         document.addEventListener("click", (event) => {
@@ -432,10 +442,146 @@
                 userToggle?.setAttribute("aria-expanded", "false");
             }
             if (!nav?.contains(event.target)) {
+                const wasOpen = nav?.classList.contains("is-menu-open");
                 nav?.classList.remove("is-menu-open");
                 document.body.classList.remove("menu-open");
                 menuToggle?.setAttribute("aria-expanded", "false");
+                if (wasOpen) window.lenis?.start();
             }
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!window.gsap || !window.ScrollTrigger || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+            gsap.registerPlugin(ScrollTrigger);
+
+            const headings = document.querySelectorAll("main h1, main h2");
+            headings.forEach((heading) => {
+                if (heading.querySelector("a") || heading.closest(".cart-item-name, .prn-doc-title, .prn-brand-name")) return;
+
+                const wrapWords = (node) => {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        const parts = node.textContent.match(/\s+|[^\s]+/g);
+                        if (!parts) return;
+
+                        const fragment = document.createDocumentFragment();
+                        parts.forEach((part) => {
+                            if (/^\s+$/.test(part)) {
+                                fragment.appendChild(document.createTextNode(part));
+                            } else {
+                                const word = document.createElement("span");
+                                word.className = "gsap-word";
+                                word.textContent = part;
+                                fragment.appendChild(word);
+                            }
+                        });
+                        node.replaceWith(fragment);
+                        return;
+                    }
+
+                    Array.from(node.childNodes).forEach((child) => {
+                        if (child.nodeType === Node.ELEMENT_NODE && !child.matches("script, style")) {
+                            wrapWords(child);
+                        } else if (child.nodeType === Node.TEXT_NODE) {
+                            wrapWords(child);
+                        }
+                    });
+                };
+
+                wrapWords(heading);
+                const words = heading.querySelectorAll(".gsap-word");
+                if (!words.length) return;
+
+                gsap.fromTo(words, { autoAlpha: 0, y: 18 }, {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: 0.45,
+                    stagger: 0.07,
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: heading,
+                        start: "top 88%",
+                        once: true
+                    }
+                });
+            });
+        });
+    </script>
+    <script type="module">
+        import Lenis from "https://cdn.jsdelivr.net/npm/lenis@1.3.30/+esm";
+        import { animate, hover, inView } from "https://cdn.jsdelivr.net/npm/motion@14.14.0/+esm";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+            const lenis = new Lenis({ autoRaf: false, anchors: true });
+            window.lenis = lenis;
+            if (document.body.classList.contains("menu-open")) lenis.stop();
+            if (window.gsap && window.ScrollTrigger) {
+                lenis.on("scroll", window.ScrollTrigger.update);
+                window.gsap.ticker.add((time) => lenis.raf(time * 1000));
+                window.gsap.ticker.lagSmoothing(0);
+            } else {
+                const raf = (time) => {
+                    lenis.raf(time);
+                    window.requestAnimationFrame(raf);
+                };
+                window.requestAnimationFrame(raf);
+            }
+
+            const cardSelector = [
+                "main .category",
+                "main .shop-product",
+                "main .featured-editorial-card",
+                "main .modern-article-card",
+                "main .article-list-item",
+                "main .user-blog-item",
+                "main .about-logo-card",
+                "main .about-panel",
+                "main .highlight-card",
+                "main .product-gallery",
+                "main .product-summary",
+                "main .trust-card",
+                "main .price-card",
+                "main .related-card",
+                "main .testimonial-card",
+                "main .cart-item-card",
+                "main .card-section",
+                "main .summary-card",
+                "main .product-preview",
+                "main .ps-card-shell",
+                "main .ps-highlight-card",
+                "main .ps-item-card"
+            ].join(",");
+
+            document.querySelectorAll(cardSelector).forEach((card, index) => {
+                card.classList.add("motion-card");
+                inView(card, (element) => {
+                    animate(element, {
+                        opacity: [0, 1],
+                        "--motion-entry-offset": ["20px", "0px"],
+                        "--motion-entry-blur": ["6px", "0px"]
+                    }, {
+                        duration: 0.6,
+                        delay: (index % 4) * 0.07,
+                        ease: "easeOut"
+                    });
+                }, { margin: "0px 0px -6% 0px" });
+
+                hover(card, (element) => {
+                    const animation = animate(element, {
+                        "--motion-hover-brightness": 1.035
+                    }, { duration: 0.22, ease: "easeOut" });
+
+                    return () => {
+                        animation.stop();
+                        animate(element, {
+                            "--motion-hover-brightness": 1
+                        }, { duration: 0.28, ease: "easeOut" });
+                    };
+                });
+            });
         });
     </script>
 </body>
