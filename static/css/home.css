@@ -19,8 +19,8 @@
     display: block;
     width: 100%;
     height: auto;
-    max-height: 610px;
-    object-fit: cover;
+    max-height: none;
+    object-fit: contain;
     object-position: center;
 }
 
@@ -1045,8 +1045,9 @@
     }
 
     .hero img {
-        min-height: 280px;
-        object-fit: cover;
+        min-height: 0;
+        max-height: none;
+        object-fit: contain;
     }
 
     .featured-editorial-card {
@@ -1064,8 +1065,9 @@
     }
 
     .hero img {
-        min-height: 220px;
-        object-fit: cover;
+        min-height: 0;
+        max-height: none;
+        object-fit: contain;
         object-position: center;
     }
 
