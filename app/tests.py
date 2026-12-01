@@ -3,8 +3,16 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
+from unittest.mock import patch
 
-from .models import ItemKeranjang, Kategori, Keranjang, Produk, UserPengguna
+from .models import (
+    BannerBeranda,
+    ItemKeranjang,
+    Kategori,
+    Keranjang,
+    Produk,
+    UserPengguna,
+)
 
 
 class StorefrontTests(TestCase):
@@ -119,6 +127,36 @@ class AuthenticationFlowTests(TestCase):
         self.assertRedirects(response, reverse("home"))
         self.assertTrue(response.wsgi_request.user.is_authenticated)
         self.assertEqual(response.wsgi_request.user.email, "baru@example.com")
+
+
+class BannerManagerPerformanceTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.admin = User.objects.create_user(
+            username="admin-banner",
+            password="Password123!",
+            is_staff=True,
+        )
+        self.banner = BannerBeranda.objects.create(
+            judul="Banner Uji",
+            gambar="banners/banner-uji.jpg",
+            urutan=4,
+        )
+        self.client.force_login(self.admin)
+
+    def test_reading_banner_pages_does_not_normalize_orders(self):
+        with patch("app.views.normalize_banner_orders") as normalize_orders:
+            list_response = self.client.get(reverse("app:banner_manager"))
+            form_response = self.client.get(
+                reverse("app:banner_manager_edit", args=[self.banner.pk])
+            )
+
+        self.assertEqual(list_response.status_code, 200)
+        self.assertEqual(form_response.status_code, 200)
+        normalize_orders.assert_not_called()
+
+        self.banner.refresh_from_db()
+        self.assertEqual(self.banner.urutan, 4)
 
     def test_regular_user_cannot_open_admin_dashboard(self):
         self.client.force_login(self.user)

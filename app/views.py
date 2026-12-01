@@ -436,10 +436,13 @@ def normalize_banner_orders():
 @admin_required
 @login_required(login_url="app:login")
 def banner_manager(request):
-    normalize_banner_orders()
-    objects = BannerBeranda.objects.all().order_by("urutan", "-created_at")
-    total_count = objects.count()
-    active_count = objects.filter(aktif=True).count()
+    objects = BannerBeranda.objects.order_by("urutan", "-created_at")
+    counts = BannerBeranda.objects.aggregate(
+        total=Count("pk"),
+        active=Count("pk", filter=Q(aktif=True)),
+    )
+    total_count = counts["total"]
+    active_count = counts["active"]
     inactive_count = total_count - active_count
     return render(
         request,
@@ -461,13 +464,11 @@ def banner_manager(request):
 @admin_required
 @login_required(login_url="app:login")
 def banner_manager_form(request, pk=None):
-    normalize_banner_orders()
     instance = BannerBeranda.objects.filter(pk=pk).first() if pk else None
     if pk and instance is None:
         raise Http404
 
-    all_banners = list(BannerBeranda.objects.all().order_by("urutan", "-created_at"))
-    total_banners = len(all_banners)
+    total_banners = BannerBeranda.objects.count()
 
     if instance:
         current_urutan = instance.urutan
