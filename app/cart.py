@@ -1,4 +1,5 @@
 from .models import Keranjang, ItemKeranjang, Produk
+from django.db.models import Sum
 
 
 def _get_or_create_cart(request):
@@ -59,8 +60,18 @@ def remove_from_cart(item_id):
 def get_cart_total_items(request):
     """Return total item count in the cart."""
     try:
-        cart = _get_or_create_cart(request)
-        return cart.total_item
+        items = ItemKeranjang.objects.all()
+        if request.user.is_authenticated:
+            items = items.filter(keranjang__pengguna_id=request.user.pk)
+        else:
+            session_key = request.session.session_key
+            if not session_key:
+                return 0
+            items = items.filter(
+                keranjang__session_key=session_key,
+                keranjang__pengguna__isnull=True,
+            )
+        return items.aggregate(total=Sum("jumlah"))["total"] or 0
     except Exception:
         return 0
 

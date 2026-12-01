@@ -1,13 +1,15 @@
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Kategori, Produk, UserPengguna
+from .models import ItemKeranjang, Kategori, Keranjang, Produk, UserPengguna
 
 
 class StorefrontTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.category = Kategori.objects.create(
             nama="Kategori Uji",
             slug="kategori-uji",
@@ -28,6 +30,29 @@ class StorefrontTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "ThinkPad T14")
+
+    def test_home_does_not_create_empty_guest_cart(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Keranjang.objects.count(), 0)
+        self.assertEqual(response.context["cart_total_items"], 0)
+
+    def test_home_counts_existing_guest_cart_items(self):
+        session = self.client.session
+        session["test_session"] = True
+        session.save()
+        cart = Keranjang.objects.create(session_key=session.session_key)
+        ItemKeranjang.objects.create(
+            keranjang=cart,
+            produk=self.product,
+            jumlah=2,
+        )
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["cart_total_items"], 2)
 
     def test_category_filter_and_product_detail(self):
         response = self.client.get(
