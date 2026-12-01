@@ -104,6 +104,29 @@
         h1 { margin: 0 0 9px; color: var(--dark); font-size: 27px; letter-spacing: -.03em; }
         .subtitle { margin: 0 0 26px; color: var(--muted); font-size: 14px; line-height: 1.55; }
         .field { margin-bottom: 17px; }
+        .password-field-wrap { position: relative; }
+        .password-field-wrap input { padding-right: 50px; }
+        .password-visibility-toggle {
+            position: absolute;
+            top: 50%;
+            right: 6px;
+            display: grid;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            place-items: center;
+            color: #667085;
+            background: transparent;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer;
+            transform: translateY(-50%);
+            transition: color .15s ease, background .15s ease;
+        }
+        .password-visibility-toggle:hover { color: #b91c1c; background: #fff1f2; }
+        .password-visibility-toggle:focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; }
+        .password-visibility-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+        .password-visibility-toggle svg[hidden] { display: none; }
         label { display: block; margin-bottom: 8px; color: #334155; font-size: 13px; font-weight: 750; }
         .form-control,
         .field input,

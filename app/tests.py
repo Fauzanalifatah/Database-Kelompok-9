@@ -109,7 +109,7 @@ class AuthenticationFlowTests(TestCase):
             {"email": "pengguna@example.com", "password": "Password123!"},
         )
 
-        self.assertRedirects(response, reverse("home"))
+        self.assertRedirects(response, f"{reverse('home')}?welcome=1")
         self.assertTrue(response.wsgi_request.user.is_authenticated)
 
     def test_register_logs_user_in_and_redirects_to_storefront_home(self):
@@ -124,7 +124,7 @@ class AuthenticationFlowTests(TestCase):
             },
         )
 
-        self.assertRedirects(response, reverse("home"))
+        self.assertRedirects(response, f"{reverse('home')}?welcome=1")
         self.assertTrue(response.wsgi_request.user.is_authenticated)
         self.assertEqual(response.wsgi_request.user.email, "baru@example.com")
 

@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load static %}
 {% block title %}Testimoni Pelanggan - Losari Computer{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/testimonials.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/testimonials.css' %}?v=4">{% endblock %}
 {% block content %}
 <section class="testimonial-hero" aria-label="Testimoni pengguna">
     <img class="testimonial-hero-image" src="{% static 'images/testimonials-banner.png' %}" alt="Testimoni pengguna Losari Computer">
@@ -24,7 +24,7 @@
         {% elif not user.is_authenticated %}
         <div class="testimonial-login-prompt"><p>Sudah pernah berbelanja di Losari Computer?</p><a class="button" href="{% url 'app:login' %}?next={% url 'testimonials' %}#beri-ulasan">Login untuk memberi ulasan <b>↗</b></a></div>
         {% else %}
-        <div class="testimonial-submitted"><span>✓</span><div><strong>Terima kasih atas ulasan Anda.</strong><p>Akun Anda sudah mengirim satu testimoni. Terima kasih telah berbagi pengalaman.</p></div></div>
+        <div class="testimonial-submitted"><span aria-hidden="true">✓</span><div class="testimonial-submitted-copy"><small class="testimonial-status-label">Ulasan terkirim</small><strong>Terima kasih atas ulasan Anda.</strong><p>Ulasan Anda membantu pelanggan lain memilih dengan lebih yakin. Terima kasih telah berbagi pengalaman.</p></div></div>
         {% endif %}
     </section>
     <div class="testimonial-heading"><p class="testimonial-label">Kata mereka</p><h2><strong>Apa Kata Pelanggan LOSARI COMPUTER</strong></h2></div>

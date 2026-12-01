@@ -11,6 +11,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 
 from app.forms import RegistrationForm
@@ -20,6 +21,10 @@ from app.models import UserPengguna
 GOOGLE_AUTHORIZATION_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 GOOGLE_PROFILE_URL = "https://www.googleapis.com/oauth2/v3/userinfo"
+
+
+def _welcome_redirect():
+    return redirect(f"{reverse('home')}?welcome=1")
 
 
 def _google_configuration_error(request):
@@ -145,7 +150,7 @@ def google_callback(request):
 
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     messages.success(request, "Login Google berhasil. Selamat datang.")
-    return redirect("home")
+    return _welcome_redirect()
 
 
 class LoginForm(forms.Form):
@@ -181,7 +186,7 @@ def loginView(request):
         if authenticated_user is not None:
             login(request, authenticated_user)
             messages.success(request, "Selamat datang kembali.")
-            return redirect("home")
+            return _welcome_redirect()
         form.add_error(None, "Email atau password salah.")
 
     return render(
@@ -206,7 +211,7 @@ def registerView(request):
             request,
             "Registrasi berhasil. Selamat datang di Losari Computer.",
         )
-        return redirect("home")
+        return _welcome_redirect()
 
     return render(
         request,

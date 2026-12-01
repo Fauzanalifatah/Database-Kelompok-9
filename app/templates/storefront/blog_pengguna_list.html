@@ -1,7 +1,7 @@
 {% extends "storefront/base.html" %}
 {% load static %}
 {% block title %}Blog Pengguna - Losari Computer{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/user-public-blog.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/user-public-blog.css' %}?v=2">{% endblock %}
 {% block content %}
 <section class="user-blog-heading"><div class="container"><div class="user-blog-heading-row"><h1><span>Blog</span> Pengguna</h1><div class="user-blog-heading-actions">{% if user.is_authenticated and not user.is_staff and not user.is_superuser %}<a class="user-blog-write" href="{% url 'app:artikel_pengguna_tulis' %}">Tulis blog</a>{% endif %}<a class="user-blog-home-link" href="{% url 'home' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5-7 7 7 7"></path></svg><span>Kembali ke beranda</span></a></div></div></div></section>
 <div class="container user-blog-container">

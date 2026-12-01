@@ -395,3 +395,44 @@
     .article-content { line-height: 1.75; }
     .article-detail { padding-bottom: 24px; }
 }
+
+.article-heading-row > a:hover,
+.article-list-label,
+.article-detail-label,
+.article-list-body h2 a:hover,
+.article-list-meta strong,
+.back-link:hover,
+.article-breadcrumb a:first-child,
+.article-breadcrumb a:hover,
+.article-byline strong,
+.article-byline-views,
+.article-content a,
+.related-article:hover h3,
+.related-label {
+    color: #c8102e;
+}
+
+.article-load-more {
+    background: #c8102e;
+}
+
+.article-load-more:hover {
+    background: #991b1b;
+}
+
+.article-list-image,
+.related-image {
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+}
+
+.article-content blockquote {
+    border-left-color: #c8102e;
+}
+
+.article-content a:hover {
+    color: #991b1b;
+}
+
+.sidebar-heading span {
+    background: #c8102e;
+}
