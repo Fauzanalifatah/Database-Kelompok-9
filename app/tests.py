@@ -128,6 +128,20 @@ class AuthenticationFlowTests(TestCase):
         self.assertTrue(response.wsgi_request.user.is_authenticated)
         self.assertEqual(response.wsgi_request.user.email, "baru@example.com")
 
+    def test_authenticated_home_prepares_welcome_splash_for_reload(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="login-welcome-screen is-armed"')
+
+    def test_anonymous_home_does_not_render_reload_welcome_splash(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "loginWelcomeScreen")
+
 
 class BannerManagerPerformanceTests(TestCase):
     def setUp(self):
