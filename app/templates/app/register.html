@@ -2,12 +2,16 @@
 {% block title %}Registrasi - Losari Computer{% endblock %}
 {% block extra_styles %}
 <style>
+    .auth-shell .auth-card { padding: 28px 36px 30px; }
+    .auth-shell .brand { margin-bottom: 20px; }
+    .auth-shell h1 { margin-bottom: 5px; }
+    .auth-shell .subtitle { margin-bottom: 14px; }
     .register-intro {
         display: flex;
         align-items: center;
         gap: 12px;
-        margin: 0 0 26px;
-        padding: 13px 14px;
+        margin: 0 0 14px;
+        padding: 10px 12px;
         color: #1e3a8a;
         background: #eff6ff;
         border: 1px solid #bfdbfe;
@@ -26,20 +30,39 @@
         border-radius: 50%;
         font-weight: 800;
     }
-    .register-form { display: grid; gap: 1px; }
-    .register-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .register-form .field { margin-bottom: 15px; }
-    .register-form .field:last-of-type { margin-bottom: 20px; }
+    .register-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 14px;
+        align-items: start;
+    }
+    .register-form .field { min-width: 0; margin-bottom: 10px; }
+    .register-form .field label { margin-bottom: 6px; }
+    .register-form .field input,
+    .register-form .field select { min-height: 42px; padding: 9px 12px; font-size: 14px; }
+    .register-field-password_confirmation,
+    .register-form .form-error,
+    .register-form .button { grid-column: 1 / -1; }
+    .register-form .field:last-of-type { margin-bottom: 12px; }
     .register-form .helptext {
-        padding: 9px 11px;
+        margin-top: 5px;
+        padding: 7px 9px;
         color: #475569;
         background: #f8fafc;
         border-left: 3px solid #93c5fd;
         border-radius: 0 6px 6px 0;
+        font-size: 11px;
+        line-height: 1.4;
     }
-    .register-form .button { margin-top: 3px; }
+    .register-form .button { min-height: 42px; margin-top: 0; padding: 10px 14px; }
+    .auth-shell .switch { margin-top: 14px; }
+    .auth-shell .back-link { margin-top: 8px; }
     @media (max-width: 560px) {
-        .register-row { grid-template-columns: 1fr; gap: 0; }
+        .auth-shell .auth-card { padding: 26px 22px; }
+        .register-form { grid-template-columns: 1fr; }
+        .register-field-password_confirmation,
+        .register-form .form-error,
+        .register-form .button { grid-column: auto; }
     }
 </style>
 {% endblock %}
@@ -55,20 +78,18 @@
     {% if form.non_field_errors %}
         <div class="form-error">{{ form.non_field_errors }}</div>
     {% endif %}
-    <div class="register-row">
-        {% for field in form %}
-            {% if field.name == "first_name" or field.name == "last_name" %}
-            <div class="field">
+    {% for field in form %}
+        {% if field.name == "first_name" or field.name == "last_name" %}
+            <div class="field register-field-{{ field.name }}">
                 {{ field.label_tag }}
                 {{ field }}
                 {{ field.errors }}
             </div>
-            {% endif %}
-        {% endfor %}
-    </div>
+        {% endif %}
+    {% endfor %}
     {% for field in form %}
         {% if field.name != "first_name" and field.name != "last_name" %}
-        <div class="field">
+        <div class="field register-field-{{ field.name }}">
             {{ field.label_tag }}
             {{ field }}
             {% if field.help_text %}<small class="helptext">{{ field.help_text|safe }}</small>{% endif %}

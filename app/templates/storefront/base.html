@@ -23,7 +23,7 @@
     <link rel="modulepreload" href="https://lumorig.com/player.js" crossorigin>
     {% endif %}
     {% if request.GET.welcome == "1" %}
-    <link rel="preload" href="https://lumorig.com/api/v1/mascots/msc_1m8rqrpxy8trnnqy0nq/bundle?token=bXNjXzFtOHJxcnB4eTh0cm5ucXkwbnEuMTc5ODcyNDY0OA.b2c122c0fecfac622a5409a93b7e8da5" as="fetch" crossorigin fetchpriority="high">
+    <link rel="preload" href="https://lumorig.com/api/v1/mascots/msc_1m8rqrpxy8trnnqy0nq/bundle?token=bXNjXzFtOHJxcnB4eTh0cm5ucXkwbnEuMTc5ODc3NzA0OQ.47b048ab5605c664badccb9e3cb9ffa9" as="fetch" crossorigin fetchpriority="high">
     {% endif %}
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -99,8 +99,8 @@
             <span class="login-welcome-spark login-welcome-spark-two"></span>
             <span class="login-welcome-spark login-welcome-spark-three"></span>
             <script type="module" src="https://lumorig.com/player.js"></script>
-            <lumorig-player src="https://lumorig.com/api/v1/mascots/msc_1m8rqrpxy8trnnqy0nq/bundle?token=bXNjXzFtOHJxcnB4eTh0cm5ucXkwbnEuMTc5ODcyNDY0OA.b2c122c0fecfac622a5409a93b7e8da5"
-                animation="search" trigger="auto" follow-cursor></lumorig-player>
+            <lumorig-player src="https://lumorig.com/api/v1/mascots/msc_1m8rqrpxy8trnnqy0nq/bundle?token=bXNjXzFtOHJxcnB4eTh0cm5ucXkwbnEuMTc5ODc3NzA0OQ.47b048ab5605c664badccb9e3cb9ffa9"
+                animation="jump" trigger="auto" follow-cursor></lumorig-player>
         </div>
         <p class="login-welcome-brand">LOSARI COMPUTER <span>•</span> SELAMAT DATANG</p>
         <h1>Halo, <span>{% if user.is_authenticated %}{{ user.first_name|default:user.username }}{% else %}Pengunjung{% endif %}</span></h1>
