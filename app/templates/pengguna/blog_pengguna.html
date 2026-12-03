@@ -17,50 +17,81 @@
     <link rel="apple-touch-icon" href="{% static 'images/losari-computer-mark.jpg' %}">
     {% endif %}
 
-    <link rel="stylesheet" href="{% static 'css/user-blog.css' %}">
+    <link rel="stylesheet" href="{% static 'css/user-blog.css' %}?v=3">
 </head>
 <body>
 <div class="blog-layout">
-    <button class="blog-menu-toggle" type="button" aria-label="Buka menu">☰</button>
+    <button class="blog-sidebar-overlay" type="button" aria-label="Tutup menu"></button>
     <aside class="blog-sidebar">
         <a class="blog-brand" href="{% url 'home' %}"><img src="{% static 'images/losari-computer-logo.jpg' %}" alt="Logo Losari Computer">Losari Computer</a>
         <div class="blog-user">{{ user.get_full_name|default:user.username }}</div>
-        {% if not user.is_staff and not user.is_superuser %}<a class="new-post" href="{% url 'app:artikel_pengguna_tulis' %}">＋ Postingan baru</a>{% endif %}
+        <p class="dashboard-menu-label">MENU UTAMA</p>
         <nav>
-            <a class="active" href="{% url 'app:blog_pengguna' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"></path><path d="M8 8h8M8 12h8M8 16h5"></path></svg>Postingan</a>
-            <a href="{% url 'app:profile_pengguna' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>Profil saya</a>
-            <a href="{% url 'app:pesanan_pengguna' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>Pesanan saya</a>
-            <a href="{% url 'home' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7"></path><path d="M5 10v10h14V10M9 20v-6h6v6"></path></svg>Lihat website</a>
+            <a href="{% url 'home' %}"><span class="dashboard-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-6h6v6"></path></svg></span>Kembali ke Website</a>
+            <a href="{% url 'app:profile_pengguna' %}"><span class="dashboard-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></span>Profil Saya</a>
+            <a href="{% url 'app:pesanan_pengguna' %}"><span class="dashboard-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg></span>Pesanan Saya</a>
         </nav>
-        <div class="sidebar-footer"><strong>Butuh bantuan?</strong>Kelola profil dan blog Anda melalui dashboard pengguna Losari Computer.</div>
+        <p class="dashboard-menu-label dashboard-menu-label-spaced">KONTEN</p>
+        <nav>
+            <a class="active" href="{% url 'app:blog_pengguna' %}" aria-current="page"><span class="dashboard-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M8 9h8M8 13h8M8 17h5"></path></svg></span>Blog Saya</a>
+        </nav>
+        <div class="sidebar-footer"><strong>Butuh bantuan?</strong>Kelola tulisan, draf, dan blog yang sudah Anda bagikan di sini.</div>
         <form method="post" action="{% url 'app:logout' %}" class="logout-form">
             {% csrf_token %}<button type="submit"><span class="sign"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M377.9 105.9 500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9-18.7 0-33.9-15.2-33.9-33.9V320H192c-17.7 0-32-14.3-32-32v-64c0-17.7 14.3-32 32-32h128v-62.1c0-18.7 15.2-33.9 33.9-33.9 9 0 17.6 3.6 24 9.9ZM160 96H96c-17.7 0-32 14.3-32 32v256c0 17.7 32 32 32 32h64c35.3 0 64 28.7 64 64s-28.7 64-64 64H96c-53 0-96-43-96-96V128C0 75 43 32 96 32h64c35.3 0 64 28.7 64 64s-28.7 64-64 64Z"></path></svg></span><span class="logout-text">Logout</span></button>
         </form>
     </aside>
-    <main class="blog-main">
-        <header class="blog-header">
-            <div><p class="eyebrow">Blog pribadi</p><h1>Postingan saya</h1></div>
-            {% if not user.is_staff and not user.is_superuser %}<a class="header-button" href="{% url 'app:artikel_pengguna_tulis' %}">Buat postingan</a>{% endif %}
+    <main class="blog-main blog-dashboard-main">
+        <header class="dashboard-topbar">
+            <div class="dashboard-topbar-heading">
+                <button class="blog-menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+                <div><h1>Blog Saya</h1><p>Kelola tulisan, draf, dan blog yang sudah Anda bagikan.</p></div>
+            </div>
+            {% if not user.is_staff and not user.is_superuser %}<a class="header-button" href="{% url 'app:artikel_pengguna_tulis' %}"><span aria-hidden="true">＋</span> Tulis blog</a>{% endif %}
         </header>
+        <section class="dashboard-content">
         {% if messages %}{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}{% endif %}
-        <section class="post-list">
+        <div class="blog-stats-grid" aria-label="Ringkasan blog">
+            <article class="blog-stat-card">
+                <span class="blog-stat-icon blog-stat-all"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg></span>
+                <span class="blog-stat-copy"><small>Total blog</small><strong>{{ total_blogs }}</strong></span>
+            </article>
+            <article class="blog-stat-card">
+                <span class="blog-stat-icon blog-stat-published"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+                <span class="blog-stat-copy"><small>Dipublikasikan</small><strong>{{ total_published }}</strong></span>
+            </article>
+            <article class="blog-stat-card">
+                <span class="blog-stat-icon blog-stat-draft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2"></path><circle cx="12" cy="12" r="9"></circle></svg></span>
+                <span class="blog-stat-copy"><small>Draf</small><strong>{{ total_drafts }}</strong></span>
+            </article>
+        </div>
+        <nav class="blog-filter-tabs" aria-label="Filter blog">
+            <a class="{% if not status_filter %}active{% endif %}" href="{% url 'app:blog_pengguna' %}">Semua <span>{{ total_blogs }}</span></a>
+            <a class="{% if status_filter == 'terbit' %}active{% endif %}" href="{% url 'app:blog_pengguna' %}?status=terbit">Dipublikasikan <span>{{ total_published }}</span></a>
+            <a class="{% if status_filter == 'draf' %}active{% endif %}" href="{% url 'app:blog_pengguna' %}?status=draf">Draf <span>{{ total_drafts }}</span></a>
+        </nav>
+        <section class="dashboard-blog-list" aria-label="Daftar blog">
             {% for article in articles %}
-            <article class="post-row">
-                <div class="post-thumb">{% if article.image %}<img src="{{ article.image.url }}" alt="{{ article.title }}">{% else %}<span>LC</span>{% endif %}</div>
-                <div class="post-copy">
-                    <h2>{{ article.title }}</h2>
+            <article class="dashboard-blog-row">
+                <div class="dashboard-blog-thumb">{% if article.image %}<img src="{{ article.image.url }}" alt="{{ article.title }}">{% else %}<span>LC</span>{% endif %}</div>
+                <div class="dashboard-blog-copy">
+                    <div class="dashboard-blog-title-row"><h2>{{ article.title }}</h2><span class="blog-status-pill {% if article.published %}is-published{% else %}is-draft{% endif %}">{% if article.published %}Dipublikasikan{% else %}Draf{% endif %}</span></div>
                     <p>{{ article.summary }}</p>
-                    <small>{{ article.created_at|date:"d M Y" }} · {% if article.published %}Dipublikasikan{% else %}Draf{% endif %}</small>
+                    <small>Dibuat {{ article.created_at|date:"d M Y" }} · {{ article.views }} kali dilihat</small>
                 </div>
-                <div class="post-actions">
-                    {% if article.published %}<a href="{% url 'blog_pengguna_detail' article.slug %}">Lihat</a>{% endif %}
+                <div class="dashboard-blog-actions">
+                    {% if article.published %}<a class="blog-action-view" href="{% url 'blog_pengguna_detail' article.slug %}">Lihat blog</a>{% endif %}
                     <a href="{% url 'app:artikel_pengguna_edit' article.slug %}">Edit</a>
                     <form method="post" action="{% url 'app:artikel_pengguna_hapus' article.slug %}">{% csrf_token %}<button type="submit">Hapus</button></form>
                 </div>
             </article>
             {% empty %}
-            <div class="empty-posts"><h2>Belum ada postingan</h2>{% if not user.is_staff and not user.is_superuser %}<p>Mulai tulis artikel pertama Anda.</p><a class="header-button" href="{% url 'app:artikel_pengguna_tulis' %}">Tulis artikel</a>{% else %}<p>Blog pengguna hanya dapat ditulis oleh akun pengguna.</p>{% endif %}</div>
+            <div class="empty-blog-state">
+                <span class="empty-blog-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"></path><path d="M8 8h8M8 12h8M8 16h5"></path></svg></span>
+                <h2>{% if status_filter == 'terbit' %}Belum ada blog yang dipublikasikan{% elif status_filter == 'draf' %}Belum ada draf blog{% else %}Belum ada blog{% endif %}</h2>
+                {% if not user.is_staff and not user.is_superuser %}<p>Tulis dan bagikan pengalaman Anda. Blog yang Anda buat akan muncul di sini.</p><a class="header-button" href="{% url 'app:artikel_pengguna_tulis' %}">＋ Tulis blog</a>{% else %}<p>Blog pengguna hanya dapat ditulis oleh akun pengguna.</p>{% endif %}
+            </div>
             {% endfor %}
+        </section>
         </section>
     </main>
 </div>
@@ -68,9 +99,18 @@
     (function () {
         const layout = document.querySelector(".blog-layout");
         const toggle = document.querySelector(".blog-menu-toggle");
-        if (toggle) toggle.addEventListener("click", function () { layout.classList.toggle("menu-open"); });
+        const overlay = document.querySelector(".blog-sidebar-overlay");
+        function closeMenu() {
+            layout.classList.remove("menu-open");
+            if (toggle) toggle.setAttribute("aria-expanded", "false");
+        }
+        if (toggle) toggle.addEventListener("click", function () {
+            const isOpen = layout.classList.toggle("menu-open");
+            toggle.setAttribute("aria-expanded", String(isOpen));
+        });
+        if (overlay) overlay.addEventListener("click", closeMenu);
         document.querySelectorAll(".blog-sidebar a").forEach(function (link) {
-            link.addEventListener("click", function () { layout.classList.remove("menu-open"); });
+            link.addEventListener("click", closeMenu);
         });
     }());
 </script>

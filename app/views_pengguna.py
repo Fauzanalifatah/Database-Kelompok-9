@@ -133,12 +133,30 @@ def pesanan_pengguna(request):
 
 @login_required
 def blog_pengguna(request):
+    status_filter = request.GET.get("status", "").strip().lower()
+    if status_filter not in {"terbit", "draf"}:
+        status_filter = ""
+
+    all_articles = BlogPengguna.objects.filter(author=request.user)
+    total_blogs = all_articles.count()
+    total_published = all_articles.filter(published=True).count()
+    total_drafts = all_articles.filter(published=False).count()
+    articles = all_articles
+    if status_filter == "terbit":
+        articles = articles.filter(published=True)
+    elif status_filter == "draf":
+        articles = articles.filter(published=False)
+
     return render(
         request,
         "pengguna/blog_pengguna.html",
         {
             "title": "Blog Saya",
-            "articles": BlogPengguna.objects.filter(author=request.user),
+            "articles": articles,
+            "status_filter": status_filter,
+            "total_blogs": total_blogs,
+            "total_published": total_published,
+            "total_drafts": total_drafts,
         },
     )
 

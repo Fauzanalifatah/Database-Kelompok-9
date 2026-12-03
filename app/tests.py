@@ -1,18 +1,82 @@
+import io
+
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from unittest.mock import patch
 
+from PIL import Image
+
+from .form_pengguna import formProfile
 from .models import (
     BannerBeranda,
+    BlogPengguna,
     ItemKeranjang,
     Kategori,
     Keranjang,
     Produk,
     UserPengguna,
 )
+
+
+class UploadedFilenameTests(SimpleTestCase):
+    def test_profile_photo_accepts_filename_longer_than_100_characters(self):
+        image_buffer = io.BytesIO()
+        Image.new("RGB", (1, 1)).save(image_buffer, format="PNG")
+        filename = f"{'a' * 111}.png"
+        uploaded_image = SimpleUploadedFile(
+            filename,
+            image_buffer.getvalue(),
+            content_type="image/png",
+        )
+
+        cleaned_image = formProfile.base_fields["photo"].clean(uploaded_image)
+
+        self.assertEqual(len(filename), 115)
+        self.assertEqual(cleaned_image.name, filename)
+        self.assertEqual(formProfile.base_fields["photo"].max_length, 255)
+
+
+class BlogDashboardTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="blog-dashboard-user",
+            password="Password123!",
+        )
+        self.published_blog = BlogPengguna.objects.create(
+            author=self.user,
+            title="Blog terbit",
+            slug="blog-terbit",
+            summary="Ringkasan blog terbit",
+            content="Isi blog terbit",
+            published=True,
+        )
+        self.draft_blog = BlogPengguna.objects.create(
+            author=self.user,
+            title="Blog draf",
+            slug="blog-draf",
+            summary="Ringkasan blog draf",
+            content="Isi blog draf",
+            published=False,
+        )
+        self.client.force_login(self.user)
+
+    def test_blog_page_filters_drafts_and_keeps_account_totals(self):
+        response = self.client.get(
+            reverse("app:blog_pengguna"),
+            {"status": "draf"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "pengguna/blog_pengguna.html")
+        self.assertEqual(response.context["total_blogs"], 2)
+        self.assertEqual(response.context["total_published"], 1)
+        self.assertEqual(response.context["total_drafts"], 1)
+        self.assertContains(response, self.draft_blog.title)
+        self.assertNotContains(response, self.published_blog.title)
 
 
 class StorefrontTests(TestCase):

@@ -225,9 +225,9 @@ header {
 }
 
 .nav-cart-btn:hover {
-    color: #1455d9;
-    background: #eaf2ff;
-    border-color: #a9c7ff;
+    color: #b91c1c;
+    background: #fff1f2;
+    border-color: #fca5a5;
     transform: translateY(-1px);
 }
 
@@ -317,9 +317,9 @@ header {
 
 .user-toggle:hover,
 .user-menu:focus-within .user-toggle {
-    color: var(--blue);
-    background: #eaf2ff;
-    border-color: #a9c7ff;
+    color: #b91c1c;
+    background: #fff1f2;
+    border-color: #fca5a5;
 }
 
 .user-icon {

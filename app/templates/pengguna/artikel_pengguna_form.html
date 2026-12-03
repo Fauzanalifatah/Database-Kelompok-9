@@ -17,16 +17,16 @@
     <link rel="apple-touch-icon" href="{% static 'images/losari-computer-mark.jpg' %}">
     {% endif %}
 
-    <link rel="stylesheet" href="{% static 'css/user-blog.css' %}">
+    <link rel="stylesheet" href="{% static 'css/user-blog.css' %}?v=5">
 </head>
 <body class="blog-editor-body">
 <header class="blog-editor-topbar">
     <a class="editor-back" href="{% url 'app:blog_pengguna' %}" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg></a>
     <strong class="editor-logo">Losari Computer</strong>
-    <div class="editor-context"><span class="editor-state">Blog pengguna</span><small>{{ title }}</small></div>
+    <div class="editor-context"><span class="editor-state">BLOG PENGGUNA</span><strong>{{ title }}</strong></div>
     <div class="editor-top-actions">
         <button class="editor-preview" type="button" id="preview-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>Pratinjau</button>
-        <button class="editor-publish" type="submit" form="blog-editor-form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 16 8-16 8 3-8-3-8Z"></path><path d="M7 12h13"></path></svg>Publikasikan</button>
+        <button class="editor-publish" type="submit" form="blog-editor-form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4h1Z"></path><path d="M8 4v6h8V4M8 20v-6h8v6"></path></svg>Simpan blog</button>
         <a class="editor-avatar" href="{% url 'app:profile_pengguna' %}">{{ user.first_name|first|default:user.username|first|upper }}</a>
     </div>
 </header>
@@ -36,50 +36,132 @@
     <main class="editor-workspace">
         <section class="editor-writing-area">
             <div class="writing-card">
-            <div class="writing-intro"><span class="writing-kicker">EDITOR BLOG</span><p>Tulis ide dan pengalaman Anda untuk dibagikan kepada komunitas.</p></div>
-            <input class="editor-title" type="text" name="title" value="{{ form.title.value|default:'' }}" placeholder="Beri judul blog Anda" maxlength="200" required autofocus aria-label="Judul blog">
-            {% for error in form.title.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-            <div class="editor-toolbar" role="toolbar" aria-label="Format tulisan">
-                <div class="toolbar-group"><button type="button" data-command="bold" title="Tebal"><strong>B</strong></button><button type="button" data-command="italic" title="Miring"><em>I</em></button><button type="button" data-command="underline" title="Garis bawah"><u>U</u></button></div>
-                <div class="toolbar-group"><button type="button" data-command="formatBlock" data-value="h2" title="Subjudul">H<small>2</small></button><button type="button" data-command="formatBlock" data-value="p" title="Paragraf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h8a4 4 0 0 1 0 8H9v6M9 5v14"></path></svg></button></div>
-                <div class="toolbar-group"><button type="button" data-command="insertUnorderedList" title="Daftar berpoin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6h.01M4 12h.01M4 18h.01"></path></svg></button><button type="button" data-command="insertOrderedList" title="Daftar bernomor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"></path><path d="M4 5h1v3M4 8h2M4 11h2l-2 4h2M4 18h2l-2 3h2"></path></svg></button></div>
-                <div class="toolbar-group"><button type="button" data-command="justifyLeft" title="Rata kiri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h11M4 14h16M4 18h11"></path></svg></button><button type="button" data-command="justifyCenter" title="Rata tengah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"></path></svg></button><button type="button" data-command="justifyRight" title="Rata kanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 10h11M4 14h16M9 18h11"></path></svg></button></div>
-                <div class="toolbar-group"><button type="button" data-command="createLink" title="Tambahkan tautan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"></path><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"></path></svg></button></div>
-                <div class="toolbar-group"><button type="button" id="insert-image-button" title="Tambahkan gambar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="9" cy="9" r="1.5"></circle><path d="m5 17 4-4 3 3 2-2 5 5"></path></svg></button></div>
+        <div class="studio-card-header">
+            <div class="studio-badge-group">
+                <span class="studio-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="m16.5 3.5 4 4L7 21l-4 1 1-4L16.5 3.5Z"></path></svg>Ruang Menulis</span>
+                <span class="studio-stats" id="editor-live-stats"><span id="stat-words">0 kata</span> · <span id="stat-readtime">~1 mnt baca</span></span>
             </div>
-            <div class="editor-content" id="editor-content" contenteditable="true" data-placeholder="Mulai tulis blog Anda di sini...">{{ form.content.value|default:''|safe }}</div>
+            <div class="studio-helper-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg><span>Gunakan toolbar untuk format teks &amp; sisipkan foto</span></div>
+        </div>
+        <div class="studio-title-box title-field">
+            <label class="studio-field-label" for="id_title">Judul Blog:</label>
+            <input class="editor-title" id="id_title" type="text" name="title" value="{{ form.title.value|default:'' }}" placeholder="Contoh: Tips memilih laptop kuliah" maxlength="200" required autofocus aria-describedby="title-help">
+            <small id="title-help">Gunakan judul yang jelas agar pembaca langsung memahami topik blog Anda.</small>
+        </div>
+            {% for error in form.title.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            <div class="editor-toolbar modern-format-toolbar" role="toolbar" aria-label="Format isi blog">
+                <div class="toolbar-scroll-wrapper">
+                    <div class="toolbar-btn-group">
+                        <button class="toolbar-tool-btn" type="button" data-command="bold" title="Tebal"><strong>B</strong></button>
+                        <button class="toolbar-tool-btn" type="button" data-command="italic" title="Miring"><em>I</em></button>
+                        <button class="toolbar-tool-btn" type="button" data-command="underline" title="Garis bawah"><u>U</u></button>
+                        <button class="toolbar-tool-btn" type="button" data-command="strikeThrough" title="Coret teks"><s>S</s></button>
+                    </div>
+                    <div class="toolbar-btn-group">
+                        <button class="toolbar-tool-btn" type="button" data-command="formatBlock" data-value="h2" title="Subjudul besar">H2</button>
+                        <button class="toolbar-tool-btn" type="button" data-command="formatBlock" data-value="h3" title="Subjudul kecil">H3</button>
+                        <button class="toolbar-tool-btn" type="button" data-command="formatBlock" data-value="p" title="Paragraf normal">¶</button>
+                        <button class="toolbar-tool-btn" type="button" data-command="formatBlock" data-value="blockquote" title="Kutipan">“ ”</button>
+                    </div>
+                    <div class="toolbar-btn-group">
+                        <button class="toolbar-tool-btn" type="button" data-command="insertUnorderedList" title="Daftar berpoin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6h.01M4 12h.01M4 18h.01"></path></svg></button>
+                        <button class="toolbar-tool-btn" type="button" data-command="insertOrderedList" title="Daftar bernomor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"></path><path d="M4 5h1v3M4 8h2M4 11h2l-2 4h2M4 18h2l-2 3h2"></path></svg></button>
+                    </div>
+                    <div class="toolbar-btn-group">
+                        <button class="toolbar-tool-btn" type="button" data-command="justifyLeft" title="Rata kiri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h11M4 14h16M4 18h11"></path></svg></button>
+                        <button class="toolbar-tool-btn" type="button" data-command="justifyCenter" title="Rata tengah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"></path></svg></button>
+                        <button class="toolbar-tool-btn" type="button" data-command="justifyRight" title="Rata kanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 10h11M4 14h16M9 18h11"></path></svg></button>
+                    </div>
+                    <div class="toolbar-btn-group">
+                        <button class="toolbar-tool-btn" type="button" data-command="createLink" title="Tambahkan tautan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"></path><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"></path></svg></button>
+                        <button class="toolbar-tool-btn btn-highlight-action" type="button" id="insert-image-button" title="Sisipkan gambar ke dalam blog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5-11 11"></path></svg><span>Sisipkan Foto</span></button>
+                    </div>
+                    <div class="toolbar-btn-group">
+                        <button class="toolbar-tool-btn" type="button" data-command="removeFormat" title="Hapus format teks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+                    </div>
+                </div>
+            </div>
+            <div class="editor-content" id="editor-content" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Isi blog" data-placeholder="Mulai dengan paragraf pembuka yang menarik...">{{ form.content.value|default:''|safe }}</div>
             <textarea name="content" id="content-input" hidden>{{ form.content.value|default:''|safe }}</textarea>
             <input type="file" id="inline-image-input" name="inline_images" accept="image/*" multiple hidden>
             {% for error in form.content.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-            <div class="writing-hint">Tips: gunakan paragraf pendek agar blog nyaman dibaca.</div>
+            <div class="editor-bottom-bar"><span class="editor-tip-text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>Tampilan artikel: teks, subjudul, dan gambar di sini akan tampil seperti ini saat blog dibaca pengunjung.</span></div>
             </div>
         </section>
-        <aside class="editor-settings">
-            <div class="settings-title"><span class="settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"></path><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z"></path></svg></span><div><h2>Setelan blog</h2><p>Atur informasi tambahan</p></div></div>
-            <details open>
-                <summary><span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"></path><path d="M8 9h8M8 13h6M8 17h4"></path></svg></span>Ringkasan blog</summary>
-                <div class="settings-section">
-                    <label for="id_summary">Ringkasan singkat</label>
-                    <p class="settings-help">Tampil sebagai cuplikan di daftar blog.</p>
-                    {{ form.summary }}
-                    {% for error in form.summary.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        <aside class="editor-settings editor-sidebar-panel">
+            <div class="sidebar-panel-header">
+                <div class="sidebar-header-left">
+                    <span class="sidebar-header-dot"></span>
+                    <div>
+                        <h3 class="sidebar-header-title">Pengaturan Blog</h3>
+                        <p class="sidebar-header-desc">Atur status tayang, ringkasan, dan gambar sampul.</p>
+                    </div>
                 </div>
-            </details>
-            <details open>
-                <summary><span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="9" cy="9" r="1.5"></circle><path d="m5 17 4-4 3 3 2-2 5 5"></path></svg></span>Gambar utama</summary>
-                <div class="settings-section">
-                    <label for="id_image">Gambar sampul</label>
-                    <p class="settings-help">Gunakan gambar yang mewakili isi blog.</p>
-                    {{ form.image }}
-                    {% if article.image %}<img class="editor-image-preview" src="{{ article.image.url }}" alt="Gambar blog saat ini">{% endif %}
+            </div>
+
+            <div class="sidebar-status-card{% if form.published.value %} is-published{% endif %}" id="publish-toggle-box">
+                <div class="status-card-top">
+                    <div class="status-card-label-group">
+                        <span class="status-card-dot" id="publish-dot"></span>
+                        <strong class="status-card-title">Status Tayang</strong>
+                        <span class="status-card-pill" id="publish-pill">{% if form.published.value %}Tayang di Website{% else %}Draf (Tersimpan){% endif %}</span>
+                    </div>
+                    <div class="status-card-switch-wrap">
+                        <label class="switch-toggle" for="{{ form.published.id_for_label }}">
+                            {{ form.published }}
+                            <span class="switch-toggle-slider switch-slider-green"></span>
+                        </label>
+                    </div>
                 </div>
-            </details>
-            <details open>
-                <summary><span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg></span>Status publikasi</summary>
-                <div class="settings-section settings-check">
-                    {{ form.published }}<label for="id_published"><strong>Publikasikan blog</strong><small>Blog dapat dilihat pengguna lain.</small></label>
+                <p class="status-card-desc" id="publish-desc">{% if form.published.value %}Blog aktif dan dapat dibaca oleh publik di website.{% else %}Blog disimpan sebagai draf dan belum ditampilkan ke publik.{% endif %}</p>
+            </div>
+            {% if form.published.errors %}{{ form.published.errors }}{% endif %}
+
+            <div class="sidebar-field-row">
+                <div class="sidebar-label-with-counter">
+                    <label class="sidebar-field-label" for="{{ form.summary.id_for_label }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"></path><path d="M8 9h8M8 13h6M8 17h4"></path></svg>
+                        <span>Ringkasan Blog:</span>
+                    </label>
+                    <span class="char-counter" id="summary-char-counter">0/300</span>
                 </div>
-            </details>
+                {{ form.summary }}
+                <small class="sidebar-help-text">Ringkasan singkat yang tampil di kartu blog. Maksimal 300 karakter.</small>
+                {% if form.summary.errors %}{{ form.summary.errors }}{% endif %}
+            </div>
+
+            <div class="sidebar-field-row">
+                <label class="sidebar-field-label" for="{{ form.image.id_for_label }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5-11 11"></path></svg>
+                    <span>Gambar Sampul:</span>
+                </label>
+                <div class="cover-upload-container">
+                    <div class="cover-preview-wrapper{% if article.image %} has-image{% endif %}" id="cover-preview-box">
+                        {% if article.image %}
+                        <img class="cover-image-preview editor-image-preview" src="{{ article.image.url }}" alt="Sampul blog saat ini" id="cover-display-img">
+                        <label class="btn-change-cover" for="{{ form.image.id_for_label }}">Ganti Foto Sampul</label>
+                        {% else %}
+                        <label class="cover-upload-empty" for="{{ form.image.id_for_label }}" id="cover-empty-dropzone">
+                            <span class="empty-upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5-11 11"></path></svg></span>
+                            <strong class="empty-upload-title">Pilih Foto Sampul</strong>
+                            <span class="empty-upload-sub">Klik di sini untuk upload JPG, PNG, atau WEBP</span>
+                        </label>
+                        {% endif %}
+                    </div>
+                    <div class="cover-file-hidden">{{ form.image }}</div>
+                    <div class="cover-selected-filename" id="cover-filename-text" aria-live="polite"></div>
+                </div>
+                <small class="sidebar-help-text">Gunakan foto yang mewakili isi blog agar tampil menarik di daftar dan halaman blog.</small>
+                {% if form.image.errors %}{{ form.image.errors }}{% endif %}
+            </div>
+
+            <div class="sidebar-actions-footer">
+                <button class="btn-sidebar-save" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><path d="M17 21v-8H7v8M7 3v5h8"></path></svg>
+                    <span>Simpan Blog</span>
+                </button>
+                <a class="btn-sidebar-cancel" href="{% url 'app:blog_pengguna' %}">Batal</a>
+            </div>
         </aside>
     </main>
 </form>
@@ -96,6 +178,17 @@
     const contentInput = document.getElementById("content-input");
     const form = document.getElementById("blog-editor-form");
     const inlineImageInput = document.getElementById("inline-image-input");
+    const coverInput = document.getElementById("id_image");
+    const coverPreviewBox = document.getElementById("cover-preview-box");
+    const coverFilename = document.getElementById("cover-filename-text");
+    const publishInput = document.getElementById("id_published");
+    const publishCard = document.getElementById("publish-toggle-box");
+    const publishPill = document.getElementById("publish-pill");
+    const publishDescription = document.getElementById("publish-desc");
+    const summaryInput = document.getElementById("id_summary");
+    const summaryCounter = document.getElementById("summary-char-counter");
+    const statWords = document.getElementById("stat-words");
+    const statReadtime = document.getElementById("stat-readtime");
     let savedSelection = null;
     let selectedImage = null;
     let resizeHandle = null;
@@ -103,7 +196,65 @@
     const inlineImageFiles = new DataTransfer();
     const draftKey = `blog-draft-${window.location.pathname}`;
     const previewStateKey = `blog-preview-${window.location.pathname}`;
-    function syncContent() { contentInput.value = editor.innerHTML; }
+    function updateLiveStats() {
+        const text = editor.innerText || editor.textContent || "";
+        const words = text.trim().split(/\s+/).filter(Boolean).length;
+        const minutes = Math.max(1, Math.ceil(words / 180));
+        statWords.textContent = `${words} kata`;
+        statReadtime.textContent = `~${minutes} mnt baca`;
+    }
+    function updatePublicationStatus() {
+        const published = publishInput.checked;
+        publishCard.classList.toggle("is-published", published);
+        publishPill.textContent = published ? "Tayang di Website" : "Draf (Tersimpan)";
+        publishDescription.textContent = published
+            ? "Blog aktif dan dapat dibaca oleh publik di website."
+            : "Blog disimpan sebagai draf dan belum ditampilkan ke publik.";
+    }
+    function updateSummaryCounter() {
+        const maximum = Number(summaryInput.getAttribute("maxlength")) || 300;
+        summaryCounter.textContent = `${summaryInput.value.length}/${maximum}`;
+    }
+    let coverObjectUrl = null;
+    function updateCoverPreview() {
+        const file = coverInput.files[0];
+        if (!file) return;
+        if (coverObjectUrl) URL.revokeObjectURL(coverObjectUrl);
+        coverObjectUrl = URL.createObjectURL(file);
+        let image = coverPreviewBox.querySelector(".cover-image-preview");
+        if (!image) {
+            image = document.createElement("img");
+            image.className = "cover-image-preview editor-image-preview";
+            image.id = "cover-display-img";
+            coverPreviewBox.prepend(image);
+            coverPreviewBox.classList.add("has-image");
+        }
+        image.src = coverObjectUrl;
+        image.alt = `Pratinjau sampul ${file.name}`;
+        let changeButton = coverPreviewBox.querySelector(".btn-change-cover");
+        if (!changeButton) {
+            changeButton = document.createElement("label");
+            changeButton.className = "btn-change-cover";
+            changeButton.htmlFor = coverInput.id;
+            changeButton.textContent = "Ganti Foto Sampul";
+            coverPreviewBox.appendChild(changeButton);
+        }
+        coverPreviewBox.querySelector(".cover-upload-empty")?.remove();
+        coverFilename.textContent = file.name;
+    }
+    function serializeEditorContent() {
+        const content = editor.cloneNode(true);
+        content.querySelectorAll("img[data-blog-image-index]").forEach((image) => {
+            const index = image.dataset.blogImageIndex;
+            if (/^\d+$/.test(index) && inlineImageFiles.files[Number(index)]) {
+                image.replaceWith(document.createTextNode(`[[BLOG_IMAGE_${index}]]`));
+            } else if (image.src.startsWith("blob:")) {
+                image.remove();
+            }
+        });
+        return content.innerHTML;
+    }
+    function syncContent() { contentInput.value = serializeEditorContent(); }
     function removeResizeHandle() {
         resizeHandle?.remove();
         resizeHandle = null;
@@ -133,7 +284,7 @@
         localStorage.setItem(draftKey, JSON.stringify({
             title: document.querySelector(".editor-title").value,
             summary: document.getElementById("id_summary").value,
-            content: editor.innerHTML
+            content: serializeEditorContent()
         }));
     }
     function restoreDraft() {
@@ -152,8 +303,12 @@
         }
     }
     restoreDraft();
+    updateLiveStats();
+    updatePublicationStatus();
+    updateSummaryCounter();
     editor.addEventListener("input", syncContent);
     editor.addEventListener("input", saveDraft);
+    editor.addEventListener("input", updateLiveStats);
     editor.addEventListener("click", (event) => {
         const image = event.target.closest("img");
         if (!image || !editor.contains(image)) {
@@ -207,7 +362,16 @@
     window.addEventListener("scroll", positionResizeHandle, true);
     window.addEventListener("resize", positionResizeHandle);
     document.querySelector(".editor-title").addEventListener("input", saveDraft);
-    document.getElementById("id_summary").addEventListener("input", saveDraft);
+    summaryInput.addEventListener("input", () => {
+        saveDraft();
+        updateSummaryCounter();
+    });
+    publishInput.addEventListener("change", updatePublicationStatus);
+    publishCard.addEventListener("click", (event) => {
+        if (event.target.closest(".switch-toggle")) return;
+        publishInput.click();
+    });
+    coverInput.addEventListener("change", updateCoverPreview);
     form.addEventListener("submit", syncContent);
     form.addEventListener("submit", () => {
         localStorage.removeItem(draftKey);
@@ -230,17 +394,22 @@
             selection.addRange(savedSelection);
         }
         selectedFiles.forEach((file, index) => {
-            const marker = document.createTextNode(`[[BLOG_IMAGE_${startIndex + index}]]`);
+            const image = document.createElement("img");
+            image.className = "editor-inline-upload";
+            image.dataset.blogImageIndex = String(startIndex + index);
+            image.src = URL.createObjectURL(file);
+            image.alt = file.name || "Gambar dalam blog";
             const range = selection.rangeCount ? selection.getRangeAt(0) : document.createRange();
             if (!selection.rangeCount) range.selectNodeContents(editor);
             range.deleteContents();
-            range.insertNode(marker);
-            range.setStartAfter(marker);
+            range.insertNode(image);
+            range.setStartAfter(image);
             range.collapse(true);
             selection.removeAllRanges();
             selection.addRange(range);
         });
         syncContent();
+        saveDraft();
     });
     document.querySelectorAll("[data-command]").forEach((button) => {
         button.addEventListener("click", () => {
@@ -252,6 +421,8 @@
                 document.execCommand(button.dataset.command, false, button.dataset.value || null);
             }
             syncContent();
+            saveDraft();
+            updateLiveStats();
         });
     });
     document.getElementById("preview-button").addEventListener("click", () => {
@@ -259,12 +430,12 @@
         window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#preview`);
         syncContent();
         saveDraft();
+        updateLiveStats();
         const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
             "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
         }[character]));
         const title = escapeHtml(document.querySelector(".editor-title").value || "Tanpa judul");
         const summary = escapeHtml(document.getElementById("id_summary").value || "Ringkasan blog belum ditambahkan.");
-        const coverInput = document.getElementById("id_image");
         const inlineFiles = Array.from(inlineImageInput.files);
         const coverFile = coverInput.files[0];
         const existingCover = document.querySelector(".editor-image-preview");
@@ -275,12 +446,12 @@
             reader.readAsDataURL(file);
         }) : Promise.resolve("");
         const showPreview = (coverUrl) => {
-            let content = editor.innerHTML;
+            let content = serializeEditorContent();
             inlineFiles.forEach((file, index) => {
                 const marker = `[[BLOG_IMAGE_${index}]]`;
                 content = content.replaceAll(
                     marker,
-                    `<img class="preview-inline-image" src="${URL.createObjectURL(file)}" alt="Gambar blog">`
+                    `<img class="preview-inline-image" src="${URL.createObjectURL(file)}" alt="${escapeHtml(file.name || "Gambar blog")}">`
                 );
             });
             document.getElementById("preview-frame").innerHTML = `

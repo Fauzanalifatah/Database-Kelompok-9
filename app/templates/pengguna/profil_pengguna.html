@@ -680,7 +680,7 @@
         </nav>
         <p class="menu-label menu-label-spaced">Konten</p>
         <nav>
-            <a class="nav-link" href="#blog-saya"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M8 9h8M8 13h8M8 17h5"></path></svg></span>Blog Saya</a>
+            <a class="nav-link" href="{% url 'app:blog_pengguna' %}"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M8 9h8M8 13h8M8 17h5"></path></svg></span>Blog Saya</a>
         </nav>
         <div class="sidebar-footer"><strong>Butuh bantuan?</strong>Kelola profil dan blog Anda melalui dashboard pengguna Losari Computer.</div>
         <form method="post" action="{% url 'app:logout' %}">

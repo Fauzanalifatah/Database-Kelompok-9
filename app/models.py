@@ -78,6 +78,7 @@ class UserPengguna(models.Model):
         upload_to=rename_photo_anggota,
         null=True,
         blank=True,
+        max_length=255,
     )
     provinsi_anggota = models.ForeignKey(
         Provinsi,
@@ -200,7 +201,7 @@ class FooterSocial(models.Model):
     nama = models.CharField(max_length=40)
     url = models.URLField(max_length=255, blank=True)
     nomor_telepon = models.CharField(max_length=30, blank=True)
-    ikon = models.ImageField(upload_to=rename_footer_icon)
+    ikon = models.ImageField(upload_to=rename_footer_icon, max_length=255)
     urutan = models.PositiveIntegerField(default=0)
     aktif = models.BooleanField(default=True)
 
@@ -259,7 +260,7 @@ def rename_about_image(instance, filename):
 
 
 class AboutSetting(models.Model):
-    logo = models.ImageField(upload_to=rename_about_image, blank=True)
+    logo = models.ImageField(upload_to=rename_about_image, blank=True, max_length=255)
     judul = models.CharField(max_length=180, default="Tentang Losari Computer")
     tagline = models.CharField(
         max_length=255,
@@ -273,7 +274,7 @@ class AboutSetting(models.Model):
     )
     ceo_nama = models.CharField(max_length=120, default="CEO Losari Computer")
     ceo_jabatan = models.CharField(max_length=120, default="Founder & CEO")
-    ceo_foto = models.ImageField(upload_to=rename_about_image, blank=True)
+    ceo_foto = models.ImageField(upload_to=rename_about_image, blank=True, max_length=255)
     visi = models.TextField(
         default="Menjadi partner teknologi pilihan yang membantu setiap orang tumbuh dan produktif."
     )
@@ -313,6 +314,7 @@ class Testimoni(models.Model):
     foto = models.ImageField(
         upload_to=rename_testimonial_photo,
         blank=True,
+        max_length=255,
         verbose_name="Foto pelanggan",
     )
     rating = models.PositiveSmallIntegerField(
@@ -361,7 +363,7 @@ class FooterPayment(models.Model):
         FooterSetting, on_delete=models.CASCADE, related_name="payments"
     )
     nama = models.CharField(max_length=40)
-    ikon = models.ImageField(upload_to=rename_footer_payment_icon)
+    ikon = models.ImageField(upload_to=rename_footer_payment_icon, max_length=255)
     urutan = models.PositiveIntegerField(default=0)
     aktif = models.BooleanField(default=True)
 
@@ -404,6 +406,7 @@ class MitraDeepublish(models.Model):
     nama = models.CharField(max_length=120, verbose_name="Nama mitra")
     gambar = models.ImageField(
         upload_to=rename_mitra_deepublish_image,
+        max_length=255,
         verbose_name="Logo mitra",
     )
     aktif = models.BooleanField(default=True, verbose_name="Tampilkan")
@@ -422,6 +425,7 @@ class BannerBeranda(models.Model):
     judul = models.CharField(max_length=150, verbose_name="Judul banner")
     gambar = models.ImageField(
         upload_to=rename_banner_image,
+        max_length=255,
         verbose_name="Gambar banner",
         help_text="Format: JPG, PNG, atau WEBP. Disarankan gambar banner landscape.",
     )
@@ -525,6 +529,7 @@ class Artikel(models.Model):
         upload_to=rename_article_image,
         null=True,
         blank=True,
+        max_length=255,
         verbose_name="Gambar artikel",
     )
     published = models.BooleanField(
@@ -582,6 +587,7 @@ class BlogPengguna(models.Model):
         upload_to=rename_blog_user_image,
         null=True,
         blank=True,
+        max_length=255,
         verbose_name="Gambar blog",
     )
     published = models.BooleanField(
@@ -620,7 +626,7 @@ class BlogPenggunaImage(models.Model):
         on_delete=models.CASCADE,
         related_name="inline_images",
     )
-    image = models.ImageField(upload_to=rename_blog_inline_image)
+    image = models.ImageField(upload_to=rename_blog_inline_image, max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -664,7 +670,7 @@ class UserAdmin(models.Model):
             ("Perempuan", "Perempuan"),
         ],
     )
-    photo = models.ImageField(upload_to=rename_photo_admin)
+    photo = models.ImageField(upload_to=rename_photo_admin, max_length=255)
 
     def save(self, *args, **kwargs):
         if self.pk:
@@ -720,7 +726,7 @@ class Produk(models.Model):
         max_length=20, choices=KONDISI_CHOICES, default="second"
     )
     gambar = models.ImageField(
-        upload_to="produk/", null=True, blank=True
+        upload_to="produk/", null=True, blank=True, max_length=255
     )
     unggulan = models.BooleanField(default=False, verbose_name="Keunggulan")
     aktif = models.BooleanField(default=True)
@@ -810,7 +816,7 @@ class ProdukGambar(models.Model):
         choices=TIPE_CHOICES,
         default="depan",
     )
-    gambar = models.ImageField(upload_to=rename_product_gallery_image)
+    gambar = models.ImageField(upload_to=rename_product_gallery_image, max_length=255)
     urutan = models.PositiveIntegerField(default=0)
 
     class Meta:

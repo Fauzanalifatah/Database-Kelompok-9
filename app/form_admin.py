@@ -112,6 +112,7 @@ class FooterSocialForm(forms.ModelForm):
     aktif = forms.BooleanField(required=False, initial=True)
     ikon = forms.ImageField(
         required=False,
+        max_length=255,
         widget=forms.FileInput(attrs={"accept": "image/*", "class": "form-file-input"}),
     )
 
@@ -168,6 +169,7 @@ class FooterSocialForm(forms.ModelForm):
 class FooterPaymentForm(forms.ModelForm):
     ikon = forms.ImageField(
         required=False,
+        max_length=255,
         widget=forms.FileInput(attrs={"accept": "image/*", "class": "form-file-input"}),
     )
 
@@ -760,6 +762,7 @@ class AdminProdukForm(forms.ModelForm):
 class AdminProdukGambarForm(forms.ModelForm):
     gambar = forms.ImageField(
         required=False,
+        max_length=255,
         widget=forms.FileInput(attrs={"accept": "image/*", "class": "admin-gallery-file-input"}),
         label="File Foto",
         help_text="Gunakan foto yang terang, jernih, dan tidak buram.",
