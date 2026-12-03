@@ -20,6 +20,7 @@ from .models import (
     Kategori,
     Keranjang,
     Produk,
+    UserAdmin,
     UserPengguna,
 )
 
@@ -170,6 +171,50 @@ class StorefrontTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["cart_total_items"], 2)
+
+    def test_account_menu_uses_uploaded_user_profile_photo(self):
+        user = User.objects.create_user(
+            username="photo-user",
+            password="Password123!",
+        )
+        profile = UserPengguna.objects.create(
+            user=user,
+            telp="08123456789",
+            photo="img_profile/anggota/photo-user.png",
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["account_profile_photo"].name,
+            profile.photo.name,
+        )
+        self.assertContains(response, f'src="{profile.photo.url}"', count=2)
+
+    def test_account_menu_uses_uploaded_admin_profile_photo(self):
+        admin = User.objects.create_user(
+            username="photo-admin",
+            password="Password123!",
+            is_staff=True,
+        )
+        profile = UserAdmin.objects.create(
+            username=admin,
+            telp="08123456789",
+            gender="Laki-laki",
+            photo="img_profile/admin/photo-admin.png",
+        )
+        self.client.force_login(admin)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["account_profile_photo"].name,
+            profile.photo.name,
+        )
+        self.assertContains(response, f'src="{profile.photo.url}"', count=2)
 
     def test_category_filter_and_product_detail(self):
         response = self.client.get(

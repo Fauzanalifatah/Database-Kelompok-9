@@ -28,7 +28,7 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css">
-    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=23">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=25">
     <style>
         .gsap-word {
             display: inline-block;
@@ -341,7 +341,92 @@
             </div>
         </div>
     </div>
-</nav><div class="nav-actions"><a class="nav-cart-btn" href="{% url 'app:cart_view' %}" title="Keranjang Belanja" aria-label="Keranjang Belanja"><svg class="nav-cart-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="9" cy="21" r="1.5"></circle><circle cx="20" cy="21" r="1.5"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>{% if cart_total_items %}<span class="nav-cart-badge">{{ cart_total_items }}</span>{% endif %}</a><div class="user-menu"><button class="user-toggle" type="button" aria-label="{% if user.is_authenticated %}Buka akun{% else %}Buka menu akun{% endif %}" aria-expanded="false"><svg class="user-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.25"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>{% if user.is_authenticated %}<span class="user-status"></span>{% endif %}</button>{% if user.is_authenticated %}<div class="user-dropdown"><div class="user-name">{{ user.get_full_name|default:user.username }}</div>{% if user.is_staff or user.is_superuser %}<a href="{% url 'app:dashboard' %}">Dashboard akun</a>{% else %}<a href="{% url 'app:profile_pengguna' %}">Profil Saya</a><a href="{% url 'app:pesanan_pengguna' %}">Pesanan Saya</a>{% endif %}<form method="post" action="{% url 'app:logout' %}">{% csrf_token %}<button type="submit">Keluar</button></form></div>{% else %}<div class="user-dropdown"><a href="{% url 'app:login' %}">Login</a></div>{% endif %}</div><button class="menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="main-navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div></div></header>
+</nav>
+<div class="nav-actions">
+    <a class="nav-cart-btn" href="{% url 'app:cart_view' %}" title="Keranjang Belanja" aria-label="Keranjang Belanja">
+        <svg class="nav-cart-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="9" cy="21" r="1.5"></circle>
+            <circle cx="20" cy="21" r="1.5"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        {% if cart_total_items %}<span class="nav-cart-badge">{{ cart_total_items }}</span>{% endif %}
+    </a>
+    <div class="user-menu">
+        <button class="user-toggle" type="button" aria-label="{% if user.is_authenticated %}Buka akun{% else %}Buka menu akun{% endif %}" aria-expanded="false">
+            {% if account_profile_photo %}
+                <img class="user-toggle-photo" src="{{ account_profile_photo.url }}" alt="">
+            {% else %}
+                <svg class="user-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.25"></circle>
+                    <path d="M5 20a7 7 0 0 1 14 0"></path>
+                </svg>
+            {% endif %}
+            {% if user.is_authenticated %}<span class="user-status"></span>{% endif %}
+        </button>
+        {% if user.is_authenticated %}
+            <div class="user-dropdown">
+                <div class="user-dropdown-header">
+                    <span class="user-dropdown-avatar" aria-hidden="true">
+                        {% if account_profile_photo %}
+                            <img src="{{ account_profile_photo.url }}" alt="">
+                        {% else %}
+                            {{ user.get_full_name|default:user.username|first|upper }}
+                        {% endif %}
+                    </span>
+                    <div class="user-dropdown-identity">
+                        <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                        <small>Akun Losari Computer</small>
+                    </div>
+                </div>
+                <nav class="user-dropdown-links" aria-label="Menu akun">
+                    {% if user.is_staff or user.is_superuser %}
+                        <a href="{% url 'app:dashboard' %}">
+                            <span class="user-dropdown-link-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                            </span>
+                            <span>Dashboard akun</span>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'app:profile_pengguna' %}">
+                            <span class="user-dropdown-link-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+                            </span>
+                            <span>Profil Saya</span>
+                        </a>
+                        <a href="{% url 'app:pesanan_pengguna' %}">
+                            <span class="user-dropdown-link-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path><path d="M9 12v1m6-1v1"></path></svg>
+                            </span>
+                            <span>Pesanan Saya</span>
+                        </a>
+                    {% endif %}
+                </nav>
+                <form class="user-dropdown-logout" method="post" action="{% url 'app:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">
+                        <span class="user-dropdown-link-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+                        </span>
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            </div>
+        {% else %}
+            <div class="user-dropdown">
+                <a href="{% url 'app:login' %}">
+                    <span class="user-dropdown-link-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+                    </span>
+                    <span>Login</span>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    <button class="menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="main-navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+    </button>
+</div>
+</div></header>
 <div class="announcement" aria-label="Pita Pengumuman Berjalan"><div class="announcement-track"><div class="announcement-group">{% for _ in "123456" %}{% for item in running_texts %}<span>{{ item.teks }}</span><span class="announcement-bullet" aria-hidden="true">•</span>{% endfor %}{% endfor %}</div><div class="announcement-group" aria-hidden="true">{% for _ in "123456" %}{% for item in running_texts %}<span>{{ item.teks }}</span><span class="announcement-bullet" aria-hidden="true">•</span>{% endfor %}{% endfor %}</div></div></div>
 <main>{% block content %}{% endblock %}</main>
 <footer id="footer" class="site-footer">

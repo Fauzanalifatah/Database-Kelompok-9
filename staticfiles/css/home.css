@@ -216,10 +216,11 @@
     color: #b42318;
     border: 1px solid #fecaca;
     border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    text-transform: none;
 }
 
 .editorial-meta-divider {
@@ -401,10 +402,11 @@
     color: #b42318;
     border: 1px solid #fecaca;
     border-radius: 6px;
-    font-size: 11px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 11.5px;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: 0.015em;
+    text-transform: none;
 }
 
 .modern-article-body {
