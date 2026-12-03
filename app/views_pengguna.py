@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -141,6 +142,21 @@ def blog_pengguna(request):
     total_blogs = all_articles.count()
     total_published = all_articles.filter(published=True).count()
     total_drafts = all_articles.filter(published=False).count()
+    writing_activity = Counter(
+        timezone.localtime(created_at).date()
+        for created_at in all_articles.order_by().values_list(
+            "created_at",
+            flat=True,
+        )
+    )
+    writing_dates = sorted(writing_activity.items())
+    writing_chart = {
+        "labels": [
+            writing_date.strftime("%d/%m/%Y")
+            for writing_date, _ in writing_dates
+        ],
+        "values": [blog_count for _, blog_count in writing_dates],
+    }
     articles = all_articles
     if status_filter == "terbit":
         articles = articles.filter(published=True)
@@ -157,6 +173,7 @@ def blog_pengguna(request):
             "total_blogs": total_blogs,
             "total_published": total_published,
             "total_drafts": total_drafts,
+            "writing_chart": writing_chart,
         },
     )
 

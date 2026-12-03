@@ -1,4 +1,5 @@
 import io
+from datetime import datetime, timedelta
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
@@ -6,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+from django.utils import timezone
 from unittest.mock import patch
 
 from PIL import Image
@@ -75,8 +77,51 @@ class BlogDashboardTests(TestCase):
         self.assertEqual(response.context["total_blogs"], 2)
         self.assertEqual(response.context["total_published"], 1)
         self.assertEqual(response.context["total_drafts"], 1)
+        self.assertEqual(sum(response.context["writing_chart"]["values"]), 2)
         self.assertContains(response, self.draft_blog.title)
         self.assertNotContains(response, self.published_blog.title)
+
+    def test_writing_chart_groups_blogs_by_local_creation_date(self):
+        first_date = timezone.localdate() - timedelta(days=4)
+        second_date = timezone.localdate() - timedelta(days=1)
+        BlogPengguna.objects.create(
+            author=self.user,
+            title="Blog tambahan",
+            slug="blog-tambahan",
+            summary="Ringkasan tambahan",
+            content="Isi blog tambahan",
+        )
+
+        for blog, day in (
+            (self.published_blog, first_date),
+            (self.draft_blog, second_date),
+        ):
+            created_at = timezone.make_aware(
+                datetime.combine(day, datetime.min.time())
+                + timedelta(hours=12)
+            )
+            BlogPengguna.objects.filter(pk=blog.pk).update(created_at=created_at)
+        BlogPengguna.objects.filter(slug="blog-tambahan").update(
+            created_at=timezone.make_aware(
+                datetime.combine(first_date, datetime.min.time())
+                + timedelta(hours=13)
+            )
+        )
+
+        response = self.client.get(reverse("app:blog_pengguna"))
+
+        self.assertEqual(
+            response.context["writing_chart"],
+            {
+                "labels": [
+                    first_date.strftime("%d/%m/%Y"),
+                    second_date.strftime("%d/%m/%Y"),
+                ],
+                "values": [2, 1],
+            },
+        )
+        self.assertContains(response, '<canvas id="blog-writing-chart"')
+        self.assertContains(response, 'type: "line"')
 
 
 class StorefrontTests(TestCase):

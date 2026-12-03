@@ -17,7 +17,7 @@
     <link rel="apple-touch-icon" href="{% static 'images/losari-computer-mark.jpg' %}">
     {% endif %}
 
-    <link rel="stylesheet" href="{% static 'css/user-blog.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'css/user-blog.css' %}?v=6">
 </head>
 <body class="blog-editor-body">
 <header class="blog-editor-topbar">
@@ -435,7 +435,13 @@
             "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
         }[character]));
         const title = escapeHtml(document.querySelector(".editor-title").value || "Tanpa judul");
-        const summary = escapeHtml(document.getElementById("id_summary").value || "Ringkasan blog belum ditambahkan.");
+        const summaryValue = document.getElementById("id_summary").value.trim();
+        const summary = escapeHtml(summaryValue || "Ringkasan blog belum ditambahkan.");
+        const summaryClass = summaryValue ? "" : " is-placeholder";
+        const articleText = editor.innerText.trim();
+        const wordCount = articleText ? articleText.split(/\s+/).length : 0;
+        const readingMinutes = Math.max(1, Math.ceil(wordCount / 180));
+        const hasContent = Boolean(articleText || editor.querySelector("img"));
         const inlineFiles = Array.from(inlineImageInput.files);
         const coverFile = coverInput.files[0];
         const existingCover = document.querySelector(".editor-image-preview");
@@ -460,10 +466,10 @@
                 <div class="preview-banner">GARANSI TOKO &nbsp; • &nbsp; SIAP KIRIM KE SELURUH KOTA &nbsp; • &nbsp; UNIT TERUJI &nbsp; • &nbsp; LAPTOP SECOND BERKUALITAS</div>
                 <main class="preview-layout"><article class="preview-article">
                     <p class="preview-breadcrumb"><strong>Beranda</strong> › Blog Pengguna</p><h1>${title}</h1>
-                    <div class="preview-byline"><div><span>Oleh <strong>{{ user.get_full_name|default:user.username }}</strong></span><span> - Hari ini</span></div><div class="preview-metrics"><span>◷ ${editor.textContent.length} Characters</span><span>◉ 0 views</span></div></div>
-                    <p class="preview-summary">${summary}</p>
+                    <div class="preview-byline"><div><span>Oleh <strong>{{ user.get_full_name|default:user.username }}</strong></span><span> - Hari ini</span></div><div class="preview-metrics"><span>◷ ${wordCount} kata</span><span>• ~${readingMinutes} menit baca</span></div></div>
+                    <p class="preview-summary${summaryClass}">${summary}</p>
                     ${coverUrl ? `<img class="preview-cover" src="${coverUrl}" alt="Gambar sampul blog">` : ""}
-                    <div class="preview-content">${content}</div>
+                    <div class="preview-content">${hasContent ? content : '<p class="preview-empty-content">Isi artikel Anda akan tampil di sini setelah mulai menulis.</p>'}</div>
                 </article></main>
                 `;
             document.getElementById("preview-overlay").hidden = false;
