@@ -401,7 +401,7 @@ header {
     color: #b42318;
     background: #fff1f2;
     border: 1px solid #fecaca;
-    border-radius: 12px;
+    border-radius: 50%;
     font-size: 15px;
     font-weight: 800;
 }
