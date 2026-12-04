@@ -336,7 +336,7 @@ header {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: inherit;
+    border-radius: 50%;
 }
 
 .user-status {
@@ -397,6 +397,7 @@ header {
     width: 40px;
     height: 40px;
     flex: 0 0 40px;
+    overflow: hidden;
     place-items: center;
     color: #b42318;
     background: #fff1f2;
@@ -406,11 +407,9 @@ header {
     font-weight: 800;
 }
 
-.user-dropdown-avatar img {
-    width: 100%;
-    height: 100%;
+.user-dropdown-avatar-image {
+    display: block;
     object-fit: cover;
-    border-radius: inherit;
 }
 
 .user-dropdown-identity {
