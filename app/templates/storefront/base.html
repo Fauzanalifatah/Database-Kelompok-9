@@ -28,7 +28,7 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css">
-    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=28">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=29">
     <style>
         .gsap-word {
             display: inline-block;
@@ -86,11 +86,161 @@
             box-shadow: 0 2px 6px rgba(227, 6, 19, 0.4);
             pointer-events: none;
         }
+        body.content-gated-page > header {
+            z-index: 10001;
+        }
+        body.content-gated-page > main {
+            filter: blur(7px);
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .content-login-gate {
+            display: none;
+        }
+        body.content-gated-page .content-login-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: grid;
+            place-items: center;
+            padding: clamp(12px, 4vw, 24px);
+            overflow-y: auto;
+            overscroll-behavior-y: contain;
+            -webkit-overflow-scrolling: touch;
+            pointer-events: none;
+        }
+        .content-login-gate-card {
+            width: min(100%, 460px);
+            max-height: calc(100vh - 24px);
+            max-height: calc(100dvh - 24px);
+            padding: clamp(26px, 4vw, 36px);
+            color: #172033;
+            background: linear-gradient(180deg, #fff 0%, #fffdfd 100%);
+            border: 1px solid #edf0f5;
+            border-radius: 24px;
+            box-shadow: 0 28px 80px rgba(15, 23, 42, .16), 0 8px 24px rgba(15, 23, 42, .08);
+            overflow-y: auto;
+            text-align: center;
+            pointer-events: auto;
+        }
+        .content-login-gate-icon {
+            display: grid;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 20px;
+            place-items: center;
+            color: #b91c1c;
+            background: linear-gradient(145deg, #fff5f5, #feecec);
+            border: 1px solid #ffe1e1;
+            border-radius: 19px;
+        }
+        .content-login-gate-icon svg {
+            width: 25px;
+            height: 25px;
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 1.8;
+        }
+        .content-login-gate-card h2 {
+            margin: 0;
+            font-size: clamp(22px, 3.8vw, 26px);
+            font-weight: 800;
+            letter-spacing: -.035em;
+            line-height: 1.2;
+        }
+        .content-login-gate-card p {
+            max-width: 330px;
+            margin: 12px auto 24px;
+            color: #667085;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .content-login-gate-button {
+            display: inline-flex;
+            width: min(100%, 280px);
+            min-height: 48px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 22px;
+            color: #fff;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            border-radius: 13px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 9px 20px rgba(185, 28, 28, .2);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .content-login-gate-button:hover {
+            box-shadow: 0 11px 22px rgba(185, 28, 28, .28);
+            transform: translateY(-1px);
+        }
+        .content-login-gate-button:focus-visible {
+            outline: 3px solid #fca5a5;
+            outline-offset: 3px;
+        }
+        @media (max-width: 480px) {
+            body.content-gated-page .content-login-gate {
+                padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+            }
+            .content-login-gate-card {
+                padding: 24px 20px;
+                border-radius: 21px;
+            }
+            .content-login-gate-icon {
+                width: 52px;
+                height: 52px;
+                margin-bottom: 16px;
+                border-radius: 17px;
+            }
+            .content-login-gate-card p {
+                margin: 10px auto 20px;
+                font-size: 14px;
+            }
+        }
+        @media (max-height: 480px) {
+            body.content-gated-page .content-login-gate {
+                place-items: start center;
+            }
+            .content-login-gate-card {
+                padding: 20px;
+            }
+            .content-login-gate-icon {
+                width: 46px;
+                height: 46px;
+                margin-bottom: 12px;
+            }
+            .content-login-gate-card p {
+                margin: 8px auto 16px;
+            }
+        }
+        @media (max-height: 320px) {
+            .content-login-gate-card {
+                padding: 12px 18px;
+            }
+            .content-login-gate-icon {
+                display: none;
+            }
+            .content-login-gate-card h2 {
+                font-size: 20px;
+            }
+            .content-login-gate-card p {
+                margin: 6px auto 10px;
+                font-size: 13px;
+                line-height: 1.4;
+            }
+            .content-login-gate-button {
+                min-height: 44px;
+            }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 
-<body>
+<body{% if not user.is_authenticated and request.resolver_match.url_name == "article_list" or not user.is_authenticated and request.resolver_match.url_name == "article_detail" or not user.is_authenticated and request.resolver_match.url_name == "blog_pengguna_list" or not user.is_authenticated and request.resolver_match.url_name == "blog_pengguna_detail" or not user.is_authenticated and request.resolver_match.url_name == "testimonials" %} class="content-gated-page"{% endif %}>
 {% if request.GET.welcome == "1" or user.is_authenticated %}
 <div class="login-welcome-screen{% if request.GET.welcome != '1' %} is-armed{% endif %}" id="loginWelcomeScreen" role="status" aria-live="polite">
     <div class="login-welcome-content">
@@ -429,6 +579,18 @@
 </div></header>
 <div class="announcement" aria-label="Pita Pengumuman Berjalan"><div class="announcement-track"><div class="announcement-group">{% for _ in "123456" %}{% for item in running_texts %}<span>{{ item.teks }}</span><span class="announcement-bullet" aria-hidden="true">•</span>{% endfor %}{% endfor %}</div><div class="announcement-group" aria-hidden="true">{% for _ in "123456" %}{% for item in running_texts %}<span>{{ item.teks }}</span><span class="announcement-bullet" aria-hidden="true">•</span>{% endfor %}{% endfor %}</div></div></div>
 <main>{% block content %}{% endblock %}</main>
+<div class="content-login-gate">
+    <section class="content-login-gate-card" role="dialog" aria-modal="false" aria-labelledby="content-login-gate-title">
+        <span class="content-login-gate-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><path d="M12 14v3"></path></svg>
+        </span>
+        <h2 id="content-login-gate-title">Konten khusus pengguna</h2>
+        <p>Masuk ke akun Anda untuk membaca blog, artikel, dan testimoni secara lengkap.</p>
+        <a class="content-login-gate-button" href="{% url 'app:login' %}?next={{ request.get_full_path|urlencode }}">
+            Login untuk mengakses
+        </a>
+    </section>
+</div>
 <footer id="footer" class="site-footer">
     <div class="container">
         <div class="footer-grid">
@@ -668,6 +830,14 @@
                 });
             });
         });
+    </script>
+    <script>
+        if (document.body.classList.contains("content-gated-page")) {
+            const gatedContent = document.querySelector("body.content-gated-page > main");
+            const loginButton = document.querySelector(".content-login-gate-button");
+            if (gatedContent) gatedContent.inert = true;
+            loginButton?.focus();
+        }
     </script>
 </body>
 

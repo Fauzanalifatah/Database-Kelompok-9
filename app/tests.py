@@ -266,6 +266,32 @@ class AuthenticationFlowTests(TestCase):
         self.assertRedirects(response, f"{reverse('home')}?welcome=1")
         self.assertTrue(response.wsgi_request.user.is_authenticated)
 
+    def test_login_returns_to_safe_requested_page(self):
+        target = reverse("article_list")
+        response = self.client.post(
+            reverse("app:login"),
+            {
+                "email": "pengguna@example.com",
+                "password": "Password123!",
+                "next": target,
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, target)
+
+    def test_login_rejects_external_next_url(self):
+        response = self.client.post(
+            reverse("app:login"),
+            {
+                "email": "pengguna@example.com",
+                "password": "Password123!",
+                "next": "https://example.com/",
+            },
+        )
+
+        self.assertRedirects(response, f"{reverse('home')}?welcome=1")
+
     def test_register_logs_user_in_and_redirects_to_storefront_home(self):
         response = self.client.post(
             reverse("app:register"),
@@ -295,6 +321,44 @@ class AuthenticationFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "loginWelcomeScreen")
+
+
+class StorefrontContentAccessGateTests(TestCase):
+    def assert_login_gate(self, response, path):
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="content-gated-page"')
+        self.assertContains(response, 'class="content-login-gate"')
+        self.assertContains(
+            response,
+            f"{reverse('app:login')}?next={path}",
+        )
+
+    def test_guest_can_open_article_page_with_blurred_login_gate(self):
+        with (
+            patch("app.views.Artikel.objects.filter") as article_query,
+            patch("app.views.KategoriArtikel.objects.filter", return_value=[]),
+        ):
+            article_query.return_value.select_related.return_value.order_by.return_value = []
+            path = reverse("article_list")
+            response = self.client.get(path)
+
+        self.assert_login_gate(response, path)
+
+    def test_guest_can_open_blog_page_with_blurred_login_gate(self):
+        with patch("app.views.BlogPengguna.objects.filter") as blog_query:
+            blog_query.return_value.select_related.return_value.order_by.return_value = []
+            path = reverse("blog_pengguna_list")
+            response = self.client.get(path)
+
+        self.assert_login_gate(response, path)
+
+    def test_guest_can_open_testimonials_page_with_blurred_login_gate(self):
+        with patch("app.views.Testimoni.objects.filter") as testimonial_query:
+            testimonial_query.return_value.select_related.return_value = []
+            path = reverse("testimonials")
+            response = self.client.get(path)
+
+        self.assert_login_gate(response, path)
 
 
 class BannerManagerPerformanceTests(TestCase):

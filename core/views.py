@@ -12,6 +12,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.csrf import csrf_exempt
 
 from app.forms import RegistrationForm
@@ -25,6 +26,17 @@ GOOGLE_PROFILE_URL = "https://www.googleapis.com/oauth2/v3/userinfo"
 
 def _welcome_redirect():
     return redirect(f"{reverse('home')}?welcome=1")
+
+
+def _safe_next_url(request):
+    redirect_to = request.POST.get("next") or request.GET.get("next", "")
+    if redirect_to and url_has_allowed_host_and_scheme(
+        redirect_to,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect_to
+    return ""
 
 
 def _google_configuration_error(request):
@@ -170,8 +182,9 @@ class LoginForm(forms.Form):
 
 
 def loginView(request):
+    next_url = _safe_next_url(request)
     if request.user.is_authenticated:
-        return redirect("home")
+        return redirect(next_url) if next_url else redirect("home")
 
     form = LoginForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -186,13 +199,13 @@ def loginView(request):
         if authenticated_user is not None:
             login(request, authenticated_user)
             messages.success(request, "Selamat datang kembali.")
-            return _welcome_redirect()
+            return redirect(next_url) if next_url else _welcome_redirect()
         form.add_error(None, "Email atau password salah.")
 
     return render(
         request,
         "app/login.html",
-        {"title": "Login", "heading": "Login", "form": form},
+        {"title": "Login", "heading": "Login", "form": form, "next": next_url},
     )
 
 

@@ -174,7 +174,6 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    overflow: hidden;
     background: #fff;
     border: 1px solid #dfe6ef;
     border-radius: 16px;
@@ -186,6 +185,7 @@
     border-color: #9bbff3;
     box-shadow: 0 14px 30px rgba(23, 43, 77, 0.1);
     transform: translateY(-4px);
+    z-index: 2;
 }
 
 /* Product Image */
@@ -198,6 +198,7 @@
     background: linear-gradient(145deg, #f8fbff, #edf4fc);
     font-size: 56px;
     overflow: hidden;
+    border-radius: 15px 15px 0 0;
 }
 
 .shop-product-image img {
@@ -330,8 +331,8 @@
     content: attr(data-tooltip);
     position: absolute;
     bottom: calc(100% + 8px);
-    left: 50%;
-    transform: translateX(-50%) translateY(4px);
+    right: 0;
+    transform: translateY(4px);
     padding: 5px 10px;
     color: #ffffff;
     background: #0f172a;
@@ -350,8 +351,8 @@
     content: "";
     position: absolute;
     bottom: calc(100% + 3px);
-    left: 50%;
-    transform: translateX(-50%) translateY(4px);
+    right: 13px;
+    transform: translateY(4px);
     border-width: 5px 5px 0 5px;
     border-style: solid;
     border-color: #0f172a transparent transparent transparent;
@@ -364,7 +365,7 @@
 .whatsapp-button:hover::after,
 .whatsapp-button:hover::before {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translateY(0);
 }
 
 /* Product Description */
