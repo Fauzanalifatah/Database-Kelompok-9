@@ -727,8 +727,16 @@ def serve_media(request, path):
 
     clean_path = str(path).replace("\\", "/").lstrip("/")
     local_file = os.path.join(settings.MEDIA_ROOT, clean_path)
+    cache_control = (
+        "public, max-age=86400, s-maxage=604800, "
+        "stale-while-revalidate=604800"
+    )
     if os.path.isfile(local_file):
-        return static_serve(request, clean_path, document_root=settings.MEDIA_ROOT)
+        response = static_serve(
+            request, clean_path, document_root=settings.MEDIA_ROOT
+        )
+        response["Cache-Control"] = cache_control
+        return response
 
     try:
         from app.models import MediaFile
@@ -738,9 +746,7 @@ def serve_media(request, path):
             response = HttpResponse(
                 bytes(media_file.data), content_type=media_file.content_type
             )
-            response[
-                "Cache-Control"
-            ] = "public, max-age=86400, stale-while-revalidate=604800"
+            response["Cache-Control"] = cache_control
             return response
     except Exception:
         pass

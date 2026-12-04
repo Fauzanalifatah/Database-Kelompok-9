@@ -23,7 +23,7 @@
         <article class="article-list-item">
             <a class="article-list-image" href="{% url 'article_detail' article.slug %}">
                 {% if article.images %}
-                <img src="{{ article.images.url }}" alt="{{ article.title_articles }}">
+                <img src="{{ article.images.url }}" alt="{{ article.title_articles }}" loading="lazy" decoding="async">
                 {% else %}
                 <span>Losari Computer</span>
                 {% endif %}

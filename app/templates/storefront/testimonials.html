@@ -37,7 +37,7 @@
                 <article class="testimonial-card">
                     <div class="testimonial-card-top"><div class="testimonial-rating-display"><div class="testimonial-stars" aria-label="Rating {{ item.rating }} dari 5">{% for star in "12345" %}{% if forloop.counter <= item.rating %}★{% else %}<span>★</span>{% endif %}{% endfor %}</div><strong>{{ item.rating }}.0/5</strong></div></div>
                     <blockquote>“{{ item.pesan }}”</blockquote>
-                    <div class="testimonial-card-footer"><div class="testimonial-customer">{% if item.display_photo %}<img src="{{ item.display_photo.url }}" alt="{% if copy == "1" %}Foto {{ item.display_name }}{% endif %}">{% else %}<span>{{ item.display_name|first|upper }}</span>{% endif %}</div><div class="testimonial-customer-copy"><strong>{{ item.display_name }}</strong><small>Pelanggan Losari Computer</small></div></div>
+                    <div class="testimonial-card-footer"><div class="testimonial-customer">{% if item.display_photo %}<img src="{{ item.display_photo.url }}" alt="{% if copy == "1" %}Foto {{ item.display_name }}{% endif %}" loading="lazy" decoding="async">{% else %}<span>{{ item.display_name|first|upper }}</span>{% endif %}</div><div class="testimonial-customer-copy"><strong>{{ item.display_name }}</strong><small>Pelanggan Losari Computer</small></div></div>
                 </article>
                 {% endfor %}
             </div>

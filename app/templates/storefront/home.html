@@ -131,10 +131,10 @@
             {% with banner=banners.0 %}
                 {% if banner.link_url %}
                 <a href="{{ banner.link_url }}" class="hero-banner-link" aria-label="{{ banner.judul }}">
-                    <img src="{{ banner.gambar.url }}" alt="{{ banner.judul }}" loading="eager">
+                    <img src="{{ banner.gambar.url }}" alt="{{ banner.judul }}" loading="eager" fetchpriority="high">
                 </a>
                 {% else %}
-                <img src="{{ banner.gambar.url }}" alt="{{ banner.judul }}" loading="eager">
+                <img src="{{ banner.gambar.url }}" alt="{{ banner.judul }}" loading="eager" fetchpriority="high">
                 {% endif %}
             {% endwith %}
         {% else %}
@@ -144,10 +144,10 @@
                     <div class="hero-slide">
                         {% if banner.link_url %}
                         <a href="{{ banner.link_url }}" class="hero-banner-link" aria-label="{{ banner.judul }}">
-                            <img src="{{ banner.gambar.url }}" alt="{{ banner.judul }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+                            <img src="{{ banner.gambar.url }}" alt="{{ banner.judul }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" {% if forloop.first %}fetchpriority="high"{% endif %}>
                         </a>
                         {% else %}
-                        <img src="{{ banner.gambar.url }}" alt="{{ banner.judul }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+                        <img src="{{ banner.gambar.url }}" alt="{{ banner.judul }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" {% if forloop.first %}fetchpriority="high"{% endif %}>
                         {% endif %}
                     </div>
                     {% endfor %}
@@ -279,7 +279,7 @@
                 {% for partner in mitra_deepublish %}
                 <div class="deepublish-partner">
                     <div class="deepublish-partner-logo">
-                        <img src="{{ partner.gambar.url }}" alt="{{ partner.nama }}">
+                        <img src="{{ partner.gambar.url }}" alt="{{ partner.nama }}" loading="lazy" decoding="async">
                     </div>
                     <p>{{ partner.nama }}</p>
                 </div>

@@ -604,9 +604,9 @@
                     {% for social in footer_setting.socials.all %}
                         {% if social.aktif %}
                             {% if social.nama|lower == 'whatsapp' or social.nomor_telepon %}
-                            <a href="https://api.whatsapp.com/send?phone={{ social.whatsapp_clean_number }}&text={% if user.is_authenticated %}Halo%20{{ footer_setting.nama_toko|default:'Losari Computer'|urlencode }}%2C%20nama%20akun%20saya%20{{ user.get_full_name|default:user.username|urlencode }}%2C%20saya%20ingin%20minta%20bantuan%20dan%20konsultasi.{% else %}Halo%20{{ footer_setting.nama_toko|default:'Losari Computer'|urlencode }}%2C%20saya%20ingin%20minta%20bantuan%20dan%20konsultasi.{% endif %}" aria-label="{{ social.nama }}" target="_blank" rel="noopener" title="{{ social.nama }}"><img src="{{ social.ikon.url }}" alt="{{ social.nama }}"></a>
+                            <a href="https://api.whatsapp.com/send?phone={{ social.whatsapp_clean_number }}&text={% if user.is_authenticated %}Halo%20{{ footer_setting.nama_toko|default:'Losari Computer'|urlencode }}%2C%20nama%20akun%20saya%20{{ user.get_full_name|default:user.username|urlencode }}%2C%20saya%20ingin%20minta%20bantuan%20dan%20konsultasi.{% else %}Halo%20{{ footer_setting.nama_toko|default:'Losari Computer'|urlencode }}%2C%20saya%20ingin%20minta%20bantuan%20dan%20konsultasi.{% endif %}" aria-label="{{ social.nama }}" target="_blank" rel="noopener" title="{{ social.nama }}"><img src="{{ social.ikon.url }}" alt="{{ social.nama }}" loading="lazy" decoding="async"></a>
                             {% else %}
-                            <a href="{{ social.target_url }}" aria-label="{{ social.nama }}" target="_blank" rel="noopener" title="{{ social.nama }}"><img src="{{ social.ikon.url }}" alt="{{ social.nama }}"></a>
+                            <a href="{{ social.target_url }}" aria-label="{{ social.nama }}" target="_blank" rel="noopener" title="{{ social.nama }}"><img src="{{ social.ikon.url }}" alt="{{ social.nama }}" loading="lazy" decoding="async"></a>
                             {% endif %}
                         {% endif %}
                     {% empty %}
@@ -649,7 +649,7 @@
                     <div class="payment-list" aria-label="Metode pembayaran">
                         {% for payment in footer_setting.payments.all %}
                         {% if payment.aktif and payment.ikon %}<span title="{{ payment.nama }}"><img
-                                src="{{ payment.ikon.url }}" alt="Logo {{ payment.nama }}"></span>{% endif %}
+                                src="{{ payment.ikon.url }}" alt="Logo {{ payment.nama }}" loading="lazy" decoding="async"></span>{% endif %}
                         {% empty %}
                         <span>QRIS</span><span>BRI</span><span>BNI</span><span>Mandiri</span>
                         {% endfor %}

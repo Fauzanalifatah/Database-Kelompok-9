@@ -1,11 +1,13 @@
-import io
 from datetime import datetime, timedelta
+import io
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from unittest.mock import patch
@@ -41,6 +43,29 @@ class UploadedFilenameTests(SimpleTestCase):
         self.assertEqual(len(filename), 115)
         self.assertEqual(cleaned_image.name, filename)
         self.assertEqual(formProfile.base_fields["photo"].max_length, 255)
+
+
+class MediaCachingTests(SimpleTestCase):
+    def test_local_media_response_allows_browser_and_cdn_caching(self):
+        image_content = b"test-image-content"
+        with TemporaryDirectory() as media_root:
+            media_path = Path(media_root) / "banner.jpg"
+            media_path.write_bytes(image_content)
+
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.get("/media/banner.jpg")
+                try:
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(
+                        b"".join(response.streaming_content), image_content
+                    )
+                    self.assertEqual(
+                        response["Cache-Control"],
+                        "public, max-age=86400, s-maxage=604800, "
+                        "stale-while-revalidate=604800",
+                    )
+                finally:
+                    response.close()
 
 
 class BlogDashboardTests(TestCase):

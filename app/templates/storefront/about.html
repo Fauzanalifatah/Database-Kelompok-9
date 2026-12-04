@@ -100,7 +100,7 @@
         <div class="about-ceo-photo-container">
             <div class="about-ceo-photo">
                 {% if about_setting.ceo_foto %}
-                    <img src="{{ about_setting.ceo_foto.url }}" alt="{{ about_setting.ceo_nama }}">
+                    <img src="{{ about_setting.ceo_foto.url }}" alt="{{ about_setting.ceo_nama }}" loading="lazy" decoding="async">
                 {% else %}
                     <div class="about-ceo-placeholder">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">

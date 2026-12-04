@@ -4,7 +4,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/shop.css' %}?v=23">{% endblock %}
 {% block content %}
 <section class="shop-hero" aria-label="Shop hero banner">
-    <img class="shop-hero-image" src="{% static 'images/losari-computer-hero.png' %}" alt="Losari Computer - Pusat Laptop dan Solusi Komputer Terpercaya">
+    <img class="shop-hero-image" src="{% static 'images/losari-computer-hero.png' %}" alt="Losari Computer - Pusat Laptop dan Solusi Komputer Terpercaya" fetchpriority="high">
 </section>
 <div class="container shop-content">
     <div class="shop-heading"><p class="eyebrow shop-eyebrow">Unit tersedia · {{ products|length }} produk</p><h1>Laptop pilihan untukmu</h1></div>
@@ -16,7 +16,7 @@
     </form>
     <section class="products shop-products">{% for product in products %}<article class="product shop-product">
         <div class="shop-product-image">
-            {% if product.gambar %}<img src="{{ product.gambar.url }}" alt="{{ product.nama }}">{% else %}{% with gallery_image=product.galeri.all|first %}{% if gallery_image %}<img src="{{ gallery_image.gambar.url }}" alt="{{ product.nama }}">{% else %}<span aria-hidden="true">&#128187;</span>{% endif %}{% endwith %}{% endif %}
+            {% if product.gambar %}<img src="{{ product.gambar.url }}" alt="{{ product.nama }}" loading="lazy" decoding="async">{% else %}{% with gallery_image=product.galeri.all|first %}{% if gallery_image %}<img src="{{ gallery_image.gambar.url }}" alt="{{ product.nama }}" loading="lazy" decoding="async">{% else %}<span aria-hidden="true">&#128187;</span>{% endif %}{% endwith %}{% endif %}
             <span class="condition-badge">{{ product.get_kondisi_display }}</span>
             {% if product.memiliki_diskon %}<span class="image-discount-badge">-{{ product.diskon_persen|floatformat:"0" }}%</span>{% endif %}
         </div>

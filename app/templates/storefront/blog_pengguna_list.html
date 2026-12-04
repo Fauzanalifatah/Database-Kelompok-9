@@ -9,7 +9,7 @@
         {% for blog in blogs %}
         <article class="user-blog-item">
             <a class="user-blog-image" href="{% url 'blog_pengguna_detail' blog.slug %}">
-                {% if blog.image %}<img src="{{ blog.image.url }}" alt="{{ blog.title }}">{% else %}<span>Blog Pengguna</span>{% endif %}
+                {% if blog.image %}<img src="{{ blog.image.url }}" alt="{{ blog.title }}" loading="lazy" decoding="async">{% else %}<span>Blog Pengguna</span>{% endif %}
             </a>
             <div class="user-blog-body">
                 <p class="user-blog-label">Blog pengguna</p>
