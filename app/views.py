@@ -1728,9 +1728,9 @@ def home(request):
         "storefront/home.html",
         {
             "categories": Kategori.objects.filter(aktif=True),
-            "latest_articles": Artikel.objects.filter(published=True).order_by(
-                "-created_at"
-            )[:3],
+            "latest_articles": Artikel.objects.filter(published=True)
+            .select_related("category")
+            .order_by("-created_at")[:3],
             "mitra_deepublish": MitraDeepublish.objects.filter(aktif=True),
             "products": products,
             "selected_category": selected_category,
