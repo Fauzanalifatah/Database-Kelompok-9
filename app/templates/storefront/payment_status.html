@@ -184,6 +184,49 @@
     box-shadow: 0 8px 24px rgba(225, 29, 72, 0.3), 0 0 0 8px rgba(225, 29, 72, 0.12);
 }
 
+.status-page .ps-hero-icon-ring {
+    animation: ps-hero-enter 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.status-page .ps-hero-icon-ring.status-paid::before,
+.status-page .ps-hero-icon-ring.status-waiting::before {
+    position: absolute;
+    inset: -9px;
+    border: 1px solid rgba(220, 38, 38, 0.24);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+    animation: ps-hero-ring 2.4s ease-out infinite;
+}
+
+.status-page .ps-hero-icon-ring svg {
+    animation: ps-hero-symbol-in 450ms ease-out 120ms both;
+}
+
+@keyframes ps-hero-enter {
+    from { opacity: 0; transform: scale(0.72); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ps-hero-symbol-in {
+    from { opacity: 0; transform: scale(0.65); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ps-hero-ring {
+    0% { opacity: 0; transform: scale(0.9); }
+    20% { opacity: 0.7; }
+    100% { opacity: 0; transform: scale(1.24); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .status-page .ps-hero-icon-ring,
+    .status-page .ps-hero-icon-ring svg,
+    .status-page .ps-hero-icon-ring::before {
+        animation: none !important;
+    }
+}
+
 .ps-badge-verified {
     display: inline-flex;
     align-items: center;
@@ -846,8 +889,8 @@
 
 /* ─── Payment Guide (Waiting State) ─── */
 .ps-guide-box {
-    background: #f8fafc;
-    border: 1px solid var(--ps-slate-200);
+    background: #fffafa;
+    border: 1px solid #fecaca;
     border-radius: 14px;
     padding: 18px 20px;
     margin-bottom: 28px;
@@ -856,7 +899,7 @@
 .ps-guide-title {
     font-size: 13.5px;
     font-weight: 750;
-    color: var(--ps-slate-900);
+    color: #991b1b;
     margin: 0 0 14px;
 }
 
@@ -876,7 +919,7 @@
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #1455d9;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
     color: #ffffff;
     font-size: 11px;
     font-weight: 800;
@@ -884,6 +927,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(220, 38, 38, 0.22);
 }
 
 .ps-guide-step p {
@@ -933,14 +977,15 @@
 }
 
 .ps-btn-print {
-    background: linear-gradient(135deg, #1455d9 0%, #0d3eb0 100%);
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
     color: #ffffff;
-    box-shadow: 0 4px 14px rgba(20, 85, 217, 0.25);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.25);
 }
 
 .ps-btn-print:hover {
     transform: translateY(-1.5px);
-    box-shadow: 0 6px 18px rgba(20, 85, 217, 0.35);
+    background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+    box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
     color: #ffffff;
 }
 
@@ -2001,7 +2046,7 @@
                 <div class="ps-actions-secondary-row">
                     <a class="ps-btn-action ps-btn-secondary" href="{% url 'app:pesanan_pengguna' %}">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-                        <span>Riwayat Pesanan Saya</span>
+                        <span>Lihat Riwayat Belanja</span>
                     </a>
 
                     <a class="ps-btn-action ps-btn-secondary" href="{% url 'shop' %}">

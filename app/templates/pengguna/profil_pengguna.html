@@ -687,7 +687,7 @@
         <nav>
             <a class="nav-link" href="{% url 'home' %}"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-6h6v6"></path></svg></span>Kembali ke Website</a>
             <a class="nav-link active" href="{% url 'app:profile_pengguna' %}"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></span>Profil Saya</a>
-            <a class="nav-link" href="{% url 'app:pesanan_pengguna' %}"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg></span>Pesanan Saya{% if total_pesanan_pending %}<span class="sidebar-badge">{{ total_pesanan_pending }}</span>{% endif %}</a>
+            <a class="nav-link" href="{% url 'app:pesanan_pengguna' %}"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg></span>Riwayat Belanja{% if total_pesanan_pending %}<span class="sidebar-badge">{{ total_pesanan_pending }}</span>{% endif %}</a>
         </nav>
         <p class="menu-label menu-label-spaced">Konten</p>
         <nav>
@@ -775,7 +775,7 @@
                         <h2>Pesanan Terbaru</h2>
                         <p>Daftar pembelian unit laptop terakhir Anda di Losari Computer</p>
                     </div>
-                    <a href="{% url 'app:pesanan_pengguna' %}">Lihat semua pesanan ({{ total_orders }}) &rarr;</a>
+                    <a href="{% url 'app:pesanan_pengguna' %}">Lihat riwayat belanja ({{ total_orders }}) &rarr;</a>
                 </header>
                 <div class="profile-panel-body">
                     {% for o in recent_orders %}

@@ -115,8 +115,8 @@ def pesanan_pengguna(request):
     userpengguna = UserPengguna.objects.filter(user=request.user).first()
 
     context = {
-        "title": "Pesanan Saya",
-        "heading": "Riwayat Pesanan",
+        "title": "Riwayat Belanja",
+        "heading": "Riwayat Belanja",
         "orders": orders,
         "status_filter": status_filter,
         "total_orders": total_orders,
@@ -157,6 +157,16 @@ def blog_pengguna(request):
         ],
         "values": [blog_count for _, blog_count in writing_dates],
     }
+    reader_articles = list(
+        all_articles.order_by("-views", "-created_at").values_list(
+            "title",
+            "views",
+        )
+    )
+    readers_chart = {
+        "labels": [title for title, _ in reader_articles],
+        "values": [views for _, views in reader_articles],
+    }
     articles = all_articles
     if status_filter == "terbit":
         articles = articles.filter(published=True)
@@ -174,6 +184,7 @@ def blog_pengguna(request):
             "total_published": total_published,
             "total_drafts": total_drafts,
             "writing_chart": writing_chart,
+            "readers_chart": readers_chart,
         },
     )
 

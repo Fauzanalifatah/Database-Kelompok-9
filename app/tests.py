@@ -19,8 +19,10 @@ from .models import (
     BannerBeranda,
     BlogPengguna,
     ItemKeranjang,
+    ItemPesanan,
     Kategori,
     Keranjang,
+    Pesanan,
     Produk,
     UserAdmin,
     UserPengguna,
@@ -104,8 +106,41 @@ class BlogDashboardTests(TestCase):
         self.assertEqual(response.context["total_published"], 1)
         self.assertEqual(response.context["total_drafts"], 1)
         self.assertEqual(sum(response.context["writing_chart"]["values"]), 2)
+        self.assertIn(self.draft_blog, response.context["articles"])
+        self.assertNotIn(self.published_blog, response.context["articles"])
         self.assertContains(response, self.draft_blog.title)
-        self.assertNotContains(response, self.published_blog.title)
+
+    def test_blog_table_shows_readers_status_and_available_actions(self):
+        BlogPengguna.objects.filter(pk=self.published_blog.pk).update(views=2)
+
+        response = self.client.get(reverse("app:blog_pengguna"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["readers_chart"],
+            {
+                "labels": ["Blog terbit", "Blog draf"],
+                "values": [2, 0],
+            },
+        )
+        self.assertContains(response, "Pembaca per Blog")
+        self.assertContains(response, 'id="blog-readers-chart"')
+        self.assertContains(response, "Total Pembaca")
+        self.assertContains(response, "Jumlah pembaca menghitung berapa kali blog dibuka.")
+        self.assertContains(response, "2 pembaca")
+        self.assertContains(response, "Dipublikasikan")
+        self.assertContains(response, "Belum terbit")
+        self.assertContains(
+            response,
+            f'href="{reverse("blog_pengguna_detail", args=[self.published_blog.slug])}"',
+        )
+        self.assertNotContains(
+            response,
+            f'href="{reverse("blog_pengguna_detail", args=[self.draft_blog.slug])}"',
+        )
+        self.assertContains(response, "Lihat blog")
+        self.assertContains(response, "Edit")
+        self.assertContains(response, "Hapus")
 
     def test_writing_chart_groups_blogs_by_local_creation_date(self):
         first_date = timezone.localdate() - timedelta(days=4)
@@ -148,6 +183,57 @@ class BlogDashboardTests(TestCase):
         )
         self.assertContains(response, '<canvas id="blog-writing-chart"')
         self.assertContains(response, 'type: "line"')
+
+
+class CustomerPurchaseHistoryTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="history-customer",
+            password="Password123!",
+        )
+        self.other_user = User.objects.create_user(
+            username="other-history-customer",
+            password="Password123!",
+        )
+        self.product = Produk.objects.create(
+            nama="Laptop Riwayat Uji",
+            slug="laptop-riwayat-uji",
+            merek="Losari",
+            harga=9500000,
+            stok=2,
+        )
+        self.order = Pesanan.objects.create(
+            pengguna=self.user,
+            status="selesai",
+            alamat_pengiriman="Jl. Merdeka No. 1",
+            total=9500000,
+        )
+        ItemPesanan.objects.create(
+            pesanan=self.order,
+            produk=self.product,
+            nama_produk=self.product.nama,
+            harga_satuan=self.product.harga,
+            jumlah=1,
+        )
+        self.other_order = Pesanan.objects.create(
+            pengguna=self.other_user,
+            status="selesai",
+            alamat_pengiriman="Jl. Merdeka No. 2",
+            total=9500000,
+        )
+        self.client.force_login(self.user)
+
+    def test_customer_can_view_only_their_purchase_history(self):
+        response = self.client.get(reverse("app:pesanan_pengguna"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "pengguna/pesanan_pengguna.html")
+        self.assertContains(response, "Riwayat Belanja")
+        self.assertContains(response, self.product.nama)
+        self.assertEqual(
+            list(response.context["orders"]),
+            [self.order],
+        )
 
 
 class StorefrontTests(TestCase):
