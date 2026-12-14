@@ -549,13 +549,15 @@ class StorefrontContentAccessGateTests(TestCase):
 
         self.assert_login_gate(response, path)
 
-    def test_guest_can_open_testimonials_page_with_blurred_login_gate(self):
+    def test_guest_can_open_testimonials_page_without_login_gate(self):
         with patch("app.views.Testimoni.objects.filter") as testimonial_query:
             testimonial_query.return_value.select_related.return_value = []
             path = reverse("testimonials")
             response = self.client.get(path)
 
-        self.assert_login_gate(response, path)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'class="content-gated-page"')
+        self.assertContains(response, 'Login untuk memberi ulasan')
 
 
 class BannerManagerPerformanceTests(TestCase):
