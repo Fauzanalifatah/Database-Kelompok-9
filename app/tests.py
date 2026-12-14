@@ -15,6 +15,7 @@ from unittest.mock import patch
 from PIL import Image
 
 from .form_pengguna import formProfile
+from .storage import DatabaseMediaStorage
 from .models import (
     BannerBeranda,
     BlogPengguna,
@@ -68,6 +69,91 @@ class MediaCachingTests(SimpleTestCase):
                     )
                 finally:
                     response.close()
+
+
+class SupabaseStorageTests(SimpleTestCase):
+    def test_url_uses_supabase_public_cdn_when_configured(self):
+        storage = DatabaseMediaStorage()
+        with override_settings(
+            SUPABASE_URL="https://example.supabase.co",
+            SUPABASE_SERVICE_ROLE_KEY="sb_secret_test",
+            SUPABASE_STORAGE_BUCKET="Media",
+        ):
+            self.assertEqual(
+                storage.url("produk/ThinkPad T14.jpg"),
+                "https://example.supabase.co/storage/v1/object/public/Media/produk/ThinkPad%20T14.jpg",
+            )
+
+    def test_url_falls_back_to_local_media_url_when_unconfigured(self):
+        storage = DatabaseMediaStorage()
+        with (
+            override_settings(
+                SUPABASE_URL="",
+                SUPABASE_SERVICE_ROLE_KEY="",
+                MEDIA_URL="/media/",
+            ),
+            patch.dict("os.environ", {"SUPABASE_URL": "", "SUPABASE_SERVICE_ROLE_KEY": ""}),
+        ):
+            self.assertEqual(
+                storage.url("produk/ThinkPad.jpg"),
+                "/media/produk/ThinkPad.jpg",
+            )
+
+    def test_save_uploads_to_supabase_rest_api(self):
+        storage = DatabaseMediaStorage()
+        uploaded = SimpleUploadedFile(
+            "banners/hero.png",
+            b"png-bytes",
+            content_type="image/png",
+        )
+
+        class FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"Key":"Media/banners/hero.png"}'
+
+        with (
+            override_settings(
+                SUPABASE_URL="https://example.supabase.co",
+                SUPABASE_SERVICE_ROLE_KEY="sb_secret_test",
+                SUPABASE_STORAGE_BUCKET="Media",
+            ),
+            patch("urllib.request.urlopen", return_value=FakeResp()) as mock_urlopen,
+        ):
+            saved_name = storage._save("banners/hero.png", uploaded)
+
+        self.assertEqual(saved_name, "banners/hero.png")
+        req = mock_urlopen.call_args[0][0]
+        self.assertEqual(
+            req.full_url,
+            "https://example.supabase.co/storage/v1/object/Media/banners/hero.png",
+        )
+        self.assertEqual(req.get_method(), "POST")
+        self.assertEqual(req.headers.get("X-upsert"), "true")
+
+    def test_serve_media_redirects_to_supabase_cdn_when_not_on_disk(self):
+        with (
+            TemporaryDirectory() as media_root,
+            override_settings(
+                MEDIA_ROOT=media_root,
+                SUPABASE_URL="https://example.supabase.co",
+                SUPABASE_SERVICE_ROLE_KEY="sb_secret_test",
+                SUPABASE_STORAGE_BUCKET="Media",
+            ),
+            patch.object(DatabaseMediaStorage, "exists", return_value=True),
+        ):
+            response = self.client.get("/media/banners/hero.png")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response["Location"],
+            "https://example.supabase.co/storage/v1/object/public/Media/banners/hero.png",
+        )
 
 
 class BlogDashboardTests(TestCase):

@@ -1,4 +1,4 @@
-﻿from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
@@ -720,9 +720,11 @@ def serve_media(request, path):
     """
     Menyajikan file media:
     1. Cek disk lokal terlebih dahulu (MEDIA_ROOT / path).
-    2. Jika tidak ada di disk (seperti di Vercel yang read-only), cari di tabel MediaFile.
+    2. Jika tidak ada di disk dan Supabase Storage aktif, redirect ke CDN Supabase bila objek ada.
+    3. Fallback ke tabel database MediaFile jika belum termigrasi.
     """
     import os
+    from django.core.files.storage import default_storage
     from django.views.static import serve as static_serve
 
     clean_path = str(path).replace("\\", "/").lstrip("/")
@@ -735,6 +737,14 @@ def serve_media(request, path):
         response = static_serve(
             request, clean_path, document_root=settings.MEDIA_ROOT
         )
+        response["Cache-Control"] = cache_control
+        return response
+
+    if (
+        getattr(default_storage, "is_supabase_enabled", lambda: False)()
+        and default_storage.exists(clean_path)
+    ):
+        response = redirect(default_storage.url(clean_path))
         response["Cache-Control"] = cache_control
         return response
 
