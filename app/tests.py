@@ -558,6 +558,9 @@ class StorefrontContentAccessGateTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'class="content-gated-page"')
         self.assertContains(response, 'Login untuk memberi ulasan')
+        self.assertContains(response, "<h2>Menu</h2>")
+        self.assertContains(response, f'<a href="{reverse("blog_pengguna_list")}">Blog</a>')
+        self.assertContains(response, f'<a href="{reverse("about")}">Tentang</a>')
 
 
 class BannerManagerPerformanceTests(TestCase):

@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!doctype html>
 <html lang="id">
 
@@ -618,11 +618,13 @@
                 </section>
 
                 <section class="footer-column">
-                    <h2>Layanan</h2>
-                    <a href="{% url 'shop' %}">Belanja laptop</a>
-                    <a href="{% url 'article_list' %}">Artikel teknologi</a>
-                    <a href="{% url 'shop' %}">Konsultasi produk</a>
-                    <a href="#footer">Garansi toko</a>
+                    <h2>Menu</h2>
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'shop' %}">Shop</a>
+                    <a href="{% url 'article_list' %}">Artikel</a>
+                    <a href="{% url 'blog_pengguna_list' %}">Blog</a>
+                    <a href="{% url 'testimonials' %}">Testimoni</a>
+                    <a href="{% url 'about' %}">Tentang</a>
                     <h2 class="footer-subheading">Jam pelayanan</h2>
                     <p>{{ footer_setting.jam_pelayanan|default:"Senin - Jumat | 08.00 - 17.00 WIB"|linebreaksbr }}</p>
                 </section>
@@ -634,9 +636,9 @@
                     {% empty %}
                     <a href="{% url 'shop' %}">Semua produk</a>
                     {% endfor %}
-                    <h2 class="footer-subheading">Tentang kami</h2>
-                    <a href="{% url 'article_list' %}">Berita &amp; tips</a>
-                    <a href="#footer">Hubungi kami</a>
+                    <h2 class="footer-subheading">Layanan</h2>
+                    <a href="{% url 'app:cart_view' %}">Keranjang belanja</a>
+                    <a href="https://api.whatsapp.com/send?phone={{ footer_setting.whatsapp_clean|default:'6281234567890' }}&text={% if user.is_authenticated %}Halo%20{{ footer_setting.nama_toko|default:'Losari Computer'|urlencode }}%2C%20nama%20akun%20saya%20{{ user.get_full_name|default:user.username|urlencode }}%2C%20saya%20ingin%20konsultasi%20produk.{% else %}Halo%20{{ footer_setting.nama_toko|default:'Losari Computer'|urlencode }}%2C%20saya%20ingin%20konsultasi%20produk.{% endif %}" target="_blank" rel="noopener">Konsultasi produk</a>
                 </section>
 
                 <section class="footer-column footer-contact">
